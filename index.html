@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjg5NTIwMDA0NDk2ODkzODcyNiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2YxYmFiOTk1YWM0OTJjOTJfY2FtcHNpdGVfcmV2aWV3X2Zvcm0uaHRtbC01NzYifSwiZXhwIjoxNzk3MjA1MTg1LCJpYXQiOjE3OTcyMDE1ODUsImFsZyI6IlJTMjU2In0.k9Jz3hyXsUxVmkVrkJVB25q3gc5jHx_cWc_csL8NkiqonnWbao3p4mZ4sA1uq_H7f341He2FYtjg149ItuPVIo9kHaN_ME5nirSqW88zPMFFPntg3l6D1bMT1YJCn2Ht3vmrUbjtJcavsx2NETwItM4Ga9cUUdQOtKMMQHkxcJfLcY1mvykArApCKTCfgwxad6tCed9bOUG2wAUYKJZ00nHE3TDMmRc7h8RvR9RIcQxUj3M3Sygquxne8JpkN5aRzryHIaY3HAX6DdJp6uJ1CGJMCfqzAn_NtPxTWwxAdANLE-3Uf3iCCKIhHluDZDh5nvIS4kFZtTY58OZ3qmk1QA","c_f1bab995ac492c92_campsite_review_form.html-576")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Burns Camping Review Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f2f7f4',
+              100: '#ebf3ef',
+              200: '#c2dbcd',
+              300: '#98c1ab',
+              400: '#6aa185',
+              500: '#498467',
+              600: '#376951',
+              700: '#2c5442',
+              800: '#1e3a2f',
+              900: '#162b23',
+            },
+            gold: {
+              50: '#fdf9ef',
+              100: '#fbf0d4',
+              400: '#e5b34b',
+              500: '#d9a036',
+              600: '#b88223',
+            },
+            slatewarm: {
+              50: '#faf9f7',
+              100: '#f3f1ed',
+              200: '#e6e2da',
+              300: '#d3cdc0',
+              700: '#4a463f',
+              800: '#33302b',
+              900: '#1f1d1a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth micro-interactions and custom scrollbar */
+    html {
+      scroll-behavior: smooth;
+    }
+    .rating-btn {
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .rating-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.z-50{z-index:50}.-mx-5{margin-left:-1.25rem;margin-right:-1.25rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-6{margin-top:1.5rem}.mt-3{margin-top:0.75rem}.mt-3\.5{margin-top:0.875rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-full{height:100%}.h-1\.5{height:0.375rem}.h-7{height:1.75rem}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.w-7{width:1.75rem}.min-w-full{min-width:100%}.min-w-\[68px\]{min-width:68px}.max-w-2xl{max-width:42rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.translate-y-4{--tw-translate-y:1rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-10 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slatewarm-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(243 241 237 / var(--tw-divide-opacity, 1))}.divide-slatewarm-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(230 226 218 / var(--tw-divide-opacity, 1))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.rounded-t-2xl{border-top-left-radius:1rem;border-top-right-radius:1rem}.rounded-tl-xl{border-top-left-radius:0.75rem}.rounded-tr-xl{border-top-right-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-l-4{border-left-width:4px}.border-dashed{border-style:dashed}.border-forest-200{--tw-border-opacity:1;border-color:rgb(194 219 205 / var(--tw-border-opacity, 1))}.border-forest-300{--tw-border-opacity:1;border-color:rgb(152 193 171 / var(--tw-border-opacity, 1))}.border-forest-600{--tw-border-opacity:1;border-color:rgb(55 105 81 / var(--tw-border-opacity, 1))}.border-forest-700{--tw-border-opacity:1;border-color:rgb(44 84 66 / var(--tw-border-opacity, 1))}.border-gold-500\/40{border-color:rgb(217 160 54 / 0.4)}.border-slatewarm-100{--tw-border-opacity:1;border-color:rgb(243 241 237 / var(--tw-border-opacity, 1))}.border-slatewarm-200{--tw-border-opacity:1;border-color:rgb(230 226 218 / var(--tw-border-opacity, 1))}.border-slatewarm-200\/70{border-color:rgb(230 226 218 / 0.7)}.border-slatewarm-200\/80{border-color:rgb(230 226 218 / 0.8)}.border-slatewarm-300{--tw-border-opacity:1;border-color:rgb(211 205 192 / var(--tw-border-opacity, 1))}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.border-forest-800{--tw-border-opacity:1;border-color:rgb(30 58 47 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-forest-200\/70{border-color:rgb(194 219 205 / 0.7)}.border-gold-400\/40{border-color:rgb(229 179 75 / 0.4)}.border-gold-400\/50{border-color:rgb(229 179 75 / 0.5)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slatewarm-200\/60{border-color:rgb(230 226 218 / 0.6)}.border-l-forest-700{--tw-border-opacity:1;border-left-color:rgb(44 84 66 / var(--tw-border-opacity, 1))}.border-l-gold-500{--tw-border-opacity:1;border-left-color:rgb(217 160 54 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-forest-100{--tw-bg-opacity:1;background-color:rgb(235 243 239 / var(--tw-bg-opacity, 1))}.bg-forest-100\/80{background-color:rgb(235 243 239 / 0.8)}.bg-forest-50{--tw-bg-opacity:1;background-color:rgb(242 247 244 / var(--tw-bg-opacity, 1))}.bg-forest-50\/50{background-color:rgb(242 247 244 / 0.5)}.bg-forest-600{--tw-bg-opacity:1;background-color:rgb(55 105 81 / var(--tw-bg-opacity, 1))}.bg-forest-700{--tw-bg-opacity:1;background-color:rgb(44 84 66 / var(--tw-bg-opacity, 1))}.bg-forest-800{--tw-bg-opacity:1;background-color:rgb(30 58 47 / var(--tw-bg-opacity, 1))}.bg-forest-900{--tw-bg-opacity:1;background-color:rgb(22 43 35 / var(--tw-bg-opacity, 1))}.bg-forest-900\/60{background-color:rgb(22 43 35 / 0.6)}.bg-forest-900\/70{background-color:rgb(22 43 35 / 0.7)}.bg-gold-500{--tw-bg-opacity:1;background-color:rgb(217 160 54 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slatewarm-100{--tw-bg-opacity:1;background-color:rgb(243 241 237 / var(--tw-bg-opacity, 1))}.bg-slatewarm-50{--tw-bg-opacity:1;background-color:rgb(250 249 247 / var(--tw-bg-opacity, 1))}.bg-slatewarm-900\/60{background-color:rgb(31 29 26 / 0.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-forest-500{--tw-bg-opacity:1;background-color:rgb(73 132 103 / var(--tw-bg-opacity, 1))}.bg-gold-100{--tw-bg-opacity:1;background-color:rgb(251 240 212 / var(--tw-bg-opacity, 1))}.bg-gold-50\/70{background-color:rgb(253 249 239 / 0.7)}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slatewarm-50\/60{background-color:rgb(250 249 247 / 0.6)}.bg-slatewarm-50\/70{background-color:rgb(250 249 247 / 0.7)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-forest-900{--tw-gradient-from:#162b23 var(--tw-gradient-from-position);--tw-gradient-to:rgb(22 43 35 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-forest-800{--tw-gradient-to:rgb(30 58 47 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #1e3a2f var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-forest-700{--tw-gradient-to:#2c5442 var(--tw-gradient-to-position)}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.pb-0{padding-bottom:0px}.pb-3\.5{padding-bottom:0.875rem}.pb-4{padding-bottom:1rem}.pb-5{padding-bottom:1.25rem}.pb-6{padding-bottom:1.5rem}.pl-2\.5{padding-left:0.625rem}.pl-4{padding-left:1rem}.pr-2{padding-right:0.5rem}.pr-3{padding-right:0.75rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-7{padding-top:1.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-middle{vertical-align:middle}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-forest-100{--tw-text-opacity:1;color:rgb(235 243 239 / var(--tw-text-opacity, 1))}.text-forest-100\/90{color:rgb(235 243 239 / 0.9)}.text-forest-200{--tw-text-opacity:1;color:rgb(194 219 205 / var(--tw-text-opacity, 1))}.text-forest-600{--tw-text-opacity:1;color:rgb(55 105 81 / var(--tw-text-opacity, 1))}.text-forest-700{--tw-text-opacity:1;color:rgb(44 84 66 / var(--tw-text-opacity, 1))}.text-forest-800{--tw-text-opacity:1;color:rgb(30 58 47 / var(--tw-text-opacity, 1))}.text-forest-900{--tw-text-opacity:1;color:rgb(22 43 35 / var(--tw-text-opacity, 1))}.text-gold-400{--tw-text-opacity:1;color:rgb(229 179 75 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slatewarm-700{--tw-text-opacity:1;color:rgb(74 70 63 / var(--tw-text-opacity, 1))}.text-slatewarm-900{--tw-text-opacity:1;color:rgb(31 29 26 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-slatewarm-800{--tw-text-opacity:1;color:rgb(51 48 43 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-forest-700{accent-color:#2c5442}.opacity-0{opacity:0}.opacity-85{opacity:0.85}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.hover\:border-forest-400:hover{--tw-border-opacity:1;border-color:rgb(106 161 133 / var(--tw-border-opacity, 1))}.hover\:bg-forest-50:hover{--tw-bg-opacity:1;background-color:rgb(242 247 244 / var(--tw-bg-opacity, 1))}.hover\:bg-forest-50\/60:hover{background-color:rgb(242 247 244 / 0.6)}.hover\:bg-forest-800:hover{--tw-bg-opacity:1;background-color:rgb(30 58 47 / var(--tw-bg-opacity, 1))}.hover\:bg-forest-800\/70:hover{background-color:rgb(30 58 47 / 0.7)}.hover\:bg-forest-900:hover{--tw-bg-opacity:1;background-color:rgb(22 43 35 / var(--tw-bg-opacity, 1))}.hover\:bg-gold-400:hover{--tw-bg-opacity:1;background-color:rgb(229 179 75 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slatewarm-100:hover{--tw-bg-opacity:1;background-color:rgb(243 241 237 / var(--tw-bg-opacity, 1))}.hover\:bg-slatewarm-200:hover{--tw-bg-opacity:1;background-color:rgb(230 226 218 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-forest-50\/50:hover{background-color:rgb(242 247 244 / 0.5)}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:text-forest-700:hover{--tw-text-opacity:1;color:rgb(44 84 66 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-forest-600:focus{--tw-border-opacity:1;border-color:rgb(55 105 81 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-forest-600:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(55 105 81 / var(--tw-ring-opacity, 1))}.active\:bg-forest-900:active{--tw-bg-opacity:1;background-color:rgb(22 43 35 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:mx-0{margin-left:0px;margin-right:0px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-8{gap:2rem}.sm\:self-auto{align-self:auto}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:px-0{padding-left:0px;padding-right:0px}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:pt-9{padding-top:2.25rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}}@media (min-width: 1024px){.lg\:sticky{position:sticky}.lg\:top-6{top:1.5rem}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}</style></head>
+<body class="bg-slatewarm-100 text-slatewarm-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-forest-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-forest-700">
+      <svg id="toastIcon" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span id="toastMessage" class="text-sm font-medium">Review saved!</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces window.confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slatewarm-200">
+      <h3 id="modalTitle" class="text-lg font-bold text-slatewarm-900">Confirm Action</h3>
+      <p id="modalBody" class="text-sm text-slatewarm-700 mt-2">Are you sure you want to proceed?</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="modalCancelBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slatewarm-700 bg-slatewarm-100 hover:bg-slatewarm-200 transition">
+          Cancel
+        </button>
+        <button type="button" id="modalConfirmBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Setup Modal (For External Hosting on Netlify Drop / Tiiny.host) -->
+  <div id="cloudSetupModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slatewarm-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slatewarm-900">Multi-Device Cloud Sync Setup</h3>
+          <p class="text-xs text-slatewarm-700 mt-0.5">Connect your free Firebase project to sync reviews across phone &amp; laptop</p>
+        </div>
+        <button type="button" onclick="closeCloudSetupModal()" class="p-1.5 rounded-xl text-slatewarm-700 hover:bg-slatewarm-100 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-forest-50 border border-forest-200 rounded-2xl p-3.5 text-xs text-forest-900 space-y-1.5 leading-relaxed">
+        <p class="font-bold">How to enable live sync when hosted externally:</p>
+        <ol class="list-decimal list-inside space-y-1 text-forest-800">
+          <li>Create a free project at <span class="font-semibold underline">console.firebase.google.com</span></li>
+          <li>Enable <strong>Authentication → Anonymous</strong> and <strong>Firestore Database</strong></li>
+          <li>Copy your Web App <code class="bg-white px-1.5 py-0.5 rounded border border-forest-200">firebaseConfig</code> JSON and paste it below:</li>
+        </ol>
+      </div>
+
+      <div>
+        <label for="customFirebaseConfigInput" class="block text-xs font-bold text-slatewarm-900 mb-1.5">
+          Firebase Config JSON (Leave blank for Local Device Storage)
+        </label>
+        <textarea id="customFirebaseConfigInput" rows="5" placeholder="{&quot;apiKey&quot;: &quot;...&quot;, &quot;authDomain&quot;: &quot;...&quot;, &quot;projectId&quot;: &quot;...&quot;, &quot;appId&quot;: &quot;...&quot;}" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 p-3 text-xs font-mono text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="clearCustomFirebaseConfig()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slatewarm-700 bg-slatewarm-100 hover:bg-slatewarm-200 transition">
+          Use Local Storage Only
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeCloudSetupModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slatewarm-700 hover:bg-slatewarm-100 transition">
+            Cancel
+          </button>
+          <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-forest-700 hover:bg-forest-800 transition shadow-xs">
+            Save &amp; Connect Cloud
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-9 pb-0">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-forest-900/60 border border-gold-500/40 text-forest-100 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18L12 4 3 20zm9-7v7"></path>
+            </svg>
+            Burns Camping Tracker Companion
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Burns Camping Review &amp; Location Scorecard
+          </h1>
+          <p class="text-forest-100/90 text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">
+            Campsite and campground rankings in review.
+          </p>
+        </div>
+
+        <!-- Quick Export Action in Header -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="openCloudSetupModal()" id="syncStatusPill" title="Click to configure external Firebase cloud sync" class="px-3 py-2 rounded-xl bg-forest-900/70 hover:bg-forest-900 border border-forest-600 text-forest-100 text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="syncStatusText">Cloud Synced</span>
+          </button>
+          <button type="button" onclick="exportToCSV()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-forest-900 text-sm font-bold shadow-md transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" onclick="downloadHtmlFile()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span>Download HTML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Tab Navigation Bar -->
+      <nav class="flex gap-2 overflow-x-auto pt-1" aria-label="Main Tabs">
+        <button type="button" id="tabBtnReviews" onclick="switchMainTab('reviews')" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold bg-slatewarm-100 text-forest-900 shadow-xs flex items-center gap-2 transition whitespace-nowrap">
+          <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg>
+          <span>Site Review Form &amp; Log</span>
+        </button>
+        <button type="button" id="tabBtnBreakdown" onclick="switchMainTab('breakdown')" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold text-forest-100 hover:text-white hover:bg-forest-800/70 flex items-center gap-2 transition whitespace-nowrap">
+          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          <span>Location Breakdown &amp; Scorecard</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full">
+
+    <!-- TAB 1: SITE REVIEW FORM & LOG -->
+    <div id="tabPanelReviews" class="space-y-10">
+
+    <!-- Review Form + Live Score Preview Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+      <!-- Left Column: Interactive Form (7 cols on lg) -->
+      <form id="reviewForm" class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-6">
+        <div class="flex items-center justify-between border-b border-slatewarm-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">New Site Evaluation</h2>
+            <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Select your campground and tap ratings below</p>
+          </div>
+          <button type="button" id="resetFormBtn" class="text-xs font-semibold text-slatewarm-700 hover:text-forest-700 bg-slatewarm-100 hover:bg-forest-50 px-3 py-2 rounded-xl transition">
+            Clear Form
+          </button>
+        </div>
+
+        <!-- Campground & Site Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="campgroundSelect" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+              Campground <span class="text-rose-500">*</span>
+            </label>
+            <select id="campgroundSelect" required="" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-3 text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:border-forest-600 transition">
+              <option value="Shawme-Crowell">Shawme-Crowell (Sandwich, MA)</option>
+              <option value="Myles Standish">Myles Standish (Carver, MA)</option>
+              <option value="Lake Dennison" selected="">Lake Dennison (Winchendon, MA)</option>
+              <option value="Nickerson">Nickerson (Brewster, MA)</option>
+              <option value="Sweetwater Forest">Sweetwater Forest (Brewster, MA)</option>
+              <option value="Wompatuck">Wompatuck (Hingham, MA)</option>
+              <option value="Crawford Notch (Dry River)">Crawford Notch (Dry River, NH)</option>
+              <option value="Harold Parker">Harold Parker (North Andover, MA)</option>
+              <option value="Greenfield State Park">Greenfield State Park (Greenfield, NH)</option>
+              <option value="Mohawk Trail State Forest">Mohawk Trail State Forest (Charlemont, MA)</option>
+              <option value="__OTHER__">+ Other / Add New Campground...</option>
+            </select>
+          </div>
+
+          <!-- Conditional Custom Campground Input -->
+          <div id="customCampgroundWrap" class="sm:col-span-2 hidden">
+            <label for="customCampgroundInput" class="block text-sm font-semibold text-forest-800 mb-1.5">
+              New Campground Name &amp; State <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="customCampgroundInput" placeholder="e.g., Monadnock State Park (Jaffrey, NH)" class="w-full rounded-xl border border-forest-300 bg-forest-50/50 px-3.5 py-3 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+
+          <div>
+            <label for="siteNumberInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+              Site # / Loop <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="siteNumberInput" required="" placeholder="e.g., 21, Charge Pond E35, Area 2 - 113*" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-3 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+
+          <div>
+            <label for="dateVisitedInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+              Date Visited
+            </label>
+            <input type="date" id="dateVisitedInput" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-3 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+        </div>
+
+        <!-- Rating 1: Phone Signal (0 - 5) -->
+        <div class="bg-slatewarm-50 rounded-2xl p-4 border border-slatewarm-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-bold text-slatewarm-900">1. Phone Signal (0–5)</span>
+              <p id="phoneDesc" class="text-xs font-medium text-forest-700 mt-0.5">4 = Music Streaming</p>
+            </div>
+            <span id="phoneBadge" class="px-2.5 py-1 rounded-lg bg-forest-100 text-forest-800 text-xs font-extrabold">4 / 5</span>
+          </div>
+          <div id="phoneSelector" class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="radiogroup" aria-label="Phone Signal Rating"></div>
+        </div>
+
+        <!-- Rating 2: Site Privacy (1 - 5) -->
+        <div class="bg-slatewarm-50 rounded-2xl p-4 border border-slatewarm-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-bold text-slatewarm-900">2. Site Privacy (1–5)</span>
+              <p id="privacyDesc" class="text-xs font-medium text-forest-700 mt-0.5">4 = Secluded</p>
+            </div>
+            <span id="privacyBadge" class="px-2.5 py-1 rounded-lg bg-forest-100 text-forest-800 text-xs font-extrabold">4 / 5</span>
+          </div>
+          <div id="privacySelector" class="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Site Privacy Rating"></div>
+        </div>
+
+        <!-- Rating 3: Bathroom Distance (1 - 5, Inverted for Score) -->
+        <div class="bg-slatewarm-50 rounded-2xl p-4 border border-slatewarm-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-bold text-slatewarm-900">3. Bathroom Distance (1–5)</span>
+              <p id="bathroomDesc" class="text-xs font-medium text-forest-700 mt-0.5">1 = Very Close (Best) → 5 Proximity Pts</p>
+            </div>
+            <span id="bathroomBadge" class="px-2.5 py-1 rounded-lg bg-forest-100 text-forest-800 text-xs font-extrabold">Dist: 1 (5/5 Pts)</span>
+          </div>
+          <div id="bathroomSelector" class="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Bathroom Distance Rating"></div>
+        </div>
+
+        <!-- Quick Amenities & Site Tags -->
+        <div class="space-y-2.5">
+          <span class="block text-sm font-semibold text-slatewarm-900">Site Highlights &amp; Amenities</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slatewarm-200 bg-white hover:bg-forest-50/60 cursor-pointer transition select-none">
+              <input type="checkbox" id="tagDogFriendly" class="w-4 h-4 rounded text-forest-700 focus:ring-forest-600 accent-forest-700" checked="">
+              <span class="text-sm font-medium text-slatewarm-900">🐾 Dog-Friendly / Good for Dogs</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slatewarm-200 bg-white hover:bg-forest-50/60 cursor-pointer transition select-none">
+              <input type="checkbox" id="tagPaddleLaunch" class="w-4 h-4 rounded text-forest-700 focus:ring-forest-600 accent-forest-700">
+              <span class="text-sm font-medium text-slatewarm-900">🛶 Paddleboard / Kayak Launch</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slatewarm-200 bg-white hover:bg-forest-50/60 cursor-pointer transition select-none">
+              <input type="checkbox" id="tagWaterClose" class="w-4 h-4 rounded text-forest-700 focus:ring-forest-600 accent-forest-700">
+              <span class="text-sm font-medium text-slatewarm-900">💧 Water Hookup / Spigot Close</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slatewarm-200 bg-white hover:bg-forest-50/60 cursor-pointer transition select-none">
+              <input type="checkbox" id="tagShadeLevel" class="w-4 h-4 rounded text-forest-700 focus:ring-forest-600 accent-forest-700">
+              <span class="text-sm font-medium text-slatewarm-900">🌲 Shade / Level Tent Pad</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Coffee Travel Time & Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="coffeeMinutesInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+              ☕ Coffee Run (mins)
+            </label>
+            <input type="number" id="coffeeMinutesInput" min="0" max="120" placeholder="e.g., 5" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-3 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="notesInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+              Local Hot Spots &amp; Site Notes
+            </label>
+            <textarea id="notesInput" rows="2" placeholder="Bagel spots, pond access, sun exposure, level ground, road noise..." class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-forest-700 hover:bg-forest-800 active:bg-forest-900 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span>Save Campsite Review</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Right Column: Live Score Preview Card (5 cols on lg) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-6 space-y-5">
+        <div class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 overflow-hidden">
+          <div class="bg-forest-800 px-6 py-4 flex items-center justify-between text-white">
+            <span class="text-xs font-bold uppercase tracking-wider text-forest-200">Live Score Preview</span>
+            <span id="previewTierBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400 text-forest-950">Top Pick</span>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <!-- Big Score Readout -->
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p id="previewCampgroundName" class="text-lg font-extrabold text-slatewarm-900 leading-snug">Lake Dennison</p>
+                <p id="previewSiteLabel" class="text-sm font-medium text-slatewarm-700 mt-0.5">Site # —</p>
+              </div>
+              <div class="text-right shrink-0 bg-forest-50 border border-forest-200 px-4 py-3 rounded-2xl">
+                <div id="previewOverallScore" class="text-3xl font-black text-forest-800 leading-none">4.33</div>
+                <div class="text-[11px] font-semibold text-forest-600 mt-1">out of 5.00</div>
+              </div>
+            </div>
+
+            <!-- Formula Breakdown Bars -->
+            <div class="space-y-3.5 pt-2 border-t border-slatewarm-100">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slatewarm-700">Phone Signal</span>
+                  <span id="barPhoneText" class="text-slatewarm-900">4.0 / 5</span>
+                </div>
+                <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+                  <div id="barPhoneFill" class="h-full bg-forest-600 rounded-full transition-all duration-300" style="width: 80%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slatewarm-700">Site Privacy</span>
+                  <span id="barPrivacyText" class="text-slatewarm-900">4.0 / 5</span>
+                </div>
+                <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+                  <div id="barPrivacyFill" class="h-full bg-forest-600 rounded-full transition-all duration-300" style="width: 80%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slatewarm-700">Bathroom Proximity <span class="text-[11px] font-normal text-slatewarm-700">(6 − Dist)</span></span>
+                  <span id="barBathroomText" class="text-slatewarm-900">5.0 / 5</span>
+                </div>
+                <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+                  <div id="barBathroomFill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected Tags Preview -->
+            <div id="previewTagsContainer" class="flex flex-wrap gap-1.5 pt-1"></div>
+
+            <!-- Formula Explainer Box -->
+            <div class="bg-slatewarm-50 rounded-2xl p-3.5 border border-slatewarm-200/70 text-xs text-slatewarm-700 space-y-1">
+              <p class="font-bold text-slatewarm-900">How Overall Score Works:</p>
+              <p>Averages <span class="font-semibold">Phone Signal</span>, <span class="font-semibold">Privacy</span>, and <span class="font-semibold">Bathroom Proximity (6 − Distance)</span>. Tiers: <span class="text-emerald-700 font-bold">Top Pick (≥4.0)</span>, <span class="text-amber-700 font-bold">Solid (≥3.0)</span>, <span class="text-rose-700 font-bold">Fair (&lt;3.0)</span>.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Saved Reviews Log Section -->
+    <section id="savedLogSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slatewarm-100 pb-5">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Saved Campsite Reviews</h2>
+            <span id="logTotalBadge" class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-extrabold">6 Sites</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Synced in real time across your devices • <span id="syncAccountLabel" class="font-mono text-[11px] text-forest-800">Cloud ID: 02895200044968938726</span></p>
+        </div>
+
+        <!-- Filter & Export Controls -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterCampground" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2 text-xs sm:text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"><option value="ALL">All Campgrounds</option><option value="Crawford Notch (Dry River)">Crawford Notch (Dry River)</option><option value="Greenfield State Park">Greenfield State Park</option><option value="Harold Parker">Harold Parker</option><option value="Lake Dennison">Lake Dennison</option><option value="Mohawk Trail State Forest">Mohawk Trail State Forest</option><option value="Myles Standish">Myles Standish</option><option value="Nickerson">Nickerson</option><option value="Shawme-Crowell">Shawme-Crowell</option><option value="Sweetwater Forest">Sweetwater Forest</option><option value="Wompatuck">Wompatuck</option></select>
+
+          <select id="filterTier" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2 text-xs sm:text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+            <option value="ALL">All Tiers</option>
+            <option value="Top Pick">Top Pick (≥ 4.0)</option>
+            <option value="Solid">Solid (3.0–3.99)</option>
+            <option value="Fair">Fair (&lt; 3.0)</option>
+          </select>
+
+          <button type="button" onclick="exportToCSV()" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+            </svg>
+            <span>Export to CSV (Excel-Ready)</span>
+          </button>
+
+          <button type="button" id="restoreDefaultsBtn" class="px-3 py-2 rounded-xl border border-slatewarm-300 hover:bg-slatewarm-100 text-slatewarm-700 text-xs font-semibold transition" title="Restore original 6 spreadsheet sites">
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- Reviews Cards / Responsive List -->
+      <div id="reviewsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-12 px-4 bg-slatewarm-50 rounded-2xl border border-dashed border-slatewarm-300">
+        <p class="text-base font-bold text-slatewarm-900">No matching site reviews found</p>
+        <p class="text-sm text-slatewarm-700 mt-1">Try adjusting your filters or add a new campsite review above.</p>
+      </div>
+    </section>
+
+    </div><!-- End Tab 1: Site Review Form & Log -->
+
+    <!-- TAB 2: LOCATION BREAKDOWN & REGIONAL SCORECARD -->
+    <div id="tabPanelBreakdown" class="hidden space-y-8">
+
+      <!-- Executive KPI Summary Banner (5 Cards) -->
+      <section aria-label="Executive KPI Summary">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest-900">Executive Location KPIs</h2>
+            <p class="text-xs sm:text-sm text-slatewarm-700">Live 6-pillar weighted rankings synced automatically with your logged campsite reviews</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1 rounded-full bg-forest-100 text-forest-800 border border-forest-200 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live Synced with Site Log
+          </span>
+        </div>
+
+        <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+      </section>
+
+      <!-- 6-Pillar Weighting Legend Strip -->
+      <section class="bg-forest-100/80 border border-forest-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="shrink-0">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-forest-800">6-Pillar Composite Formula (1–5 Scale)</span>
+            <p class="text-xs text-slatewarm-700 mt-0.5">Campgrounds without logged site reviews default to <span class="font-bold text-forest-900">3.50</span> for Avg Site Rating</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">⭐ Site Rating <strong class="text-forest-700">25%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">💰 Value <strong class="text-forest-700">20%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">🐾🛶 Paddling &amp; Dog <strong class="text-forest-700">20%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">📶 Signal <strong class="text-forest-700">15%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">🏕️ Amenities <strong class="text-forest-700">10%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">☕ Coffee <strong class="text-forest-700">10%</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Campground Location Scorecard Table -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slatewarm-100 pb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Location &amp; Amenity Scorecard</h2>
+            <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Filter by New England region or sort by rank, nightly rate, cell signal, or site reviews</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="scorecardRegionFilter" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="ALL">All Regions (10 Parks)</option>
+              <option value="Central MA">Central MA</option>
+              <option value="Cape Cod">Cape Cod</option>
+              <option value="South Shore / SE MA">South Shore / SE MA</option>
+              <option value="North Shore / Merrimack">North Shore / Merrimack</option>
+              <option value="Monadnock Region, NH">Monadnock Region, NH</option>
+              <option value="White Mountains, NH">White Mountains, NH</option>
+              <option value="Berkshires / Western MA">Berkshires / Western MA</option>
+            </select>
+
+            <select id="scorecardSortSelect" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+              <option value="rank">Sort: Composite Rank (#1–#10)</option>
+              <option value="cost">Sort: Lowest Nightly Cost</option>
+              <option value="signal">Sort: Strongest Cell Signal</option>
+              <option value="siteRating">Sort: Highest Avg Site Rating</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive Table Wrapper -->
+        <div class="overflow-x-auto -mx-5 sm:mx-0">
+          <div class="inline-block min-w-full align-middle px-5 sm:px-0">
+            <table class="min-w-full divide-y divide-slatewarm-200 text-left">
+              <thead>
+                <tr class="bg-forest-800 text-white text-[11px] font-bold uppercase tracking-wider">
+                  <th scope="col" class="py-3.5 pl-4 pr-2 rounded-tl-xl">Rank</th>
+                  <th scope="col" class="py-3.5 px-3">Campground &amp; Region</th>
+                  <th scope="col" class="py-3.5 px-2.5 text-center">Cost</th>
+                  <th scope="col" class="py-3.5 px-2.5">Site Rating (25%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Value (20%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Paddle/Dog (20%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Signal (15%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Amenity (10%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Coffee (10%)</th>
+                  <th scope="col" class="py-3.5 px-3 text-center">Composite</th>
+                  <th scope="col" class="py-3.5 pl-2.5 pr-4 rounded-tr-xl">Best Trip Profile</th>
+                </tr>
+              </thead>
+              <tbody id="scorecardTableBody" class="divide-y divide-slatewarm-100 bg-white text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Comparison Charts (Side-by-Side Horizontal Bars) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart 1: Composite Score by Campground -->
+        <div class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-4">
+          <div class="flex items-center justify-between border-b border-slatewarm-100 pb-3.5">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slatewarm-900">Composite Location Score by Campground</h3>
+              <p class="text-xs text-slatewarm-700">Ranked 1–5 across all 6 weighted pillars</p>
+            </div>
+            <span class="text-xs font-bold text-forest-800 bg-forest-100 px-2.5 py-1 rounded-lg">Max 5.00</span>
+          </div>
+          <div id="campgroundBarChart" class="space-y-3 pt-1"></div>
+        </div>
+
+        <!-- Chart 2: Regional Composite vs. Value Score -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-4">
+          <div class="flex items-center justify-between border-b border-slatewarm-100 pb-3.5">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slatewarm-900">Regional Composite vs. Value</h3>
+              <p class="text-xs text-slatewarm-700">Comparing overall score against budget value</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-forest-700"></span>Score</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-gold-500"></span>Value</span>
+            </div>
+          </div>
+          <div id="regionalBarChart" class="space-y-4 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- Geographic Region Roll-Up Table & Cards -->
+      <section class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slatewarm-100 pb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Geographic Region Roll-Up</h2>
+          <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Aggregated metrics across all 7 New England camping regions</p>
+        </div>
+
+        <div class="overflow-x-auto -mx-5 sm:mx-0">
+          <div class="inline-block min-w-full align-middle px-5 sm:px-0">
+            <table class="min-w-full divide-y divide-slatewarm-200 text-left">
+              <thead>
+                <tr class="bg-slatewarm-100 text-slatewarm-900 text-[11px] font-extrabold uppercase tracking-wider">
+                  <th scope="col" class="py-3 pl-4 pr-3 rounded-tl-xl">Region</th>
+                  <th scope="col" class="py-3 px-2.5 text-center">Parks</th>
+                  <th scope="col" class="py-3 px-2.5 text-center">Avg Cost</th>
+                  <th scope="col" class="py-3 px-2.5 text-center">Avg Signal</th>
+                  <th scope="col" class="py-3 px-2.5 text-center">Paddle &amp; Dog</th>
+                  <th scope="col" class="py-3 px-2.5 text-center">Avg Value</th>
+                  <th scope="col" class="py-3 px-2.5 text-center">Site Rating</th>
+                  <th scope="col" class="py-3 px-3 text-center">Regional Score</th>
+                  <th scope="col" class="py-3 pl-2.5 pr-4 rounded-tr-xl">Regional Highlight</th>
+                </tr>
+              </thead>
+              <tbody id="regionRollupBody" class="divide-y divide-slatewarm-100 bg-white text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- End Tab 2: Location Breakdown & Scorecard -->
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slatewarm-700">
+    Burns Camping Review Form • Real-time cloud sync enabled &amp; compatible with <span class="font-semibold">Camping_Tracker_Cleaned-v3.xlsx</span>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Master Campground Reference Dataset (10 Parks matching Camping_Tracker_Cleaned-v3.xlsx)
+    const CAMPGROUND_DATA = [
+      { name: 'Shawme-Crowell', location: 'Sandwich, MA', region: 'Cape Cod', cost: 17, signal: 4, coffee: 10, water: false, store: true, bathrooms: 2, recycling: false, dogs: true, paddle: false, profile: 'Beach & Town Basecamp' },
+      { name: 'Myles Standish', location: 'Carver, MA', region: 'South Shore / SE MA', cost: 17, signal: 1, coffee: 20, water: true, store: false, bathrooms: 2, recycling: false, dogs: true, paddle: true, profile: 'Quiet Woods & Pond Biking' },
+      { name: 'Lake Dennison', location: 'Winchendon, MA', region: 'Central MA', cost: 17, signal: 3, coffee: 5, water: true, store: false, bathrooms: 2, recycling: false, dogs: true, paddle: true, profile: 'Top All-Around Value & Lake' },
+      { name: 'Nickerson', location: 'Brewster, MA', region: 'Cape Cod', cost: 22, signal: 3, coffee: 10, water: true, store: true, bathrooms: 3, recycling: true, dogs: true, paddle: true, profile: 'Family Favorite & Ponds' },
+      { name: 'Sweetwater Forest', location: 'Brewster, MA', region: 'Cape Cod', cost: 50, signal: 5, coffee: 15, water: false, store: true, bathrooms: 3, recycling: false, dogs: true, paddle: true, profile: 'Full-Service Private Resort' },
+      { name: 'Wompatuck', location: 'Hingham, MA', region: 'South Shore / SE MA', cost: 17, signal: 5, coffee: null, water: true, store: false, bathrooms: 2, recycling: false, dogs: true, paddle: false, profile: 'High-Signal Paved Trails' },
+      { name: 'Crawford Notch (Dry River)', location: "Hart's Location, NH", region: 'White Mountains, NH', cost: 35, signal: 0, coffee: 10, water: false, store: true, bathrooms: null, recycling: false, dogs: true, paddle: false, profile: 'Off-Grid Mountain Hiking' },
+      { name: 'Harold Parker', location: 'North Andover, MA', region: 'North Shore / Merrimack', cost: 17, signal: null, coffee: null, water: false, store: false, bathrooms: 3, recycling: false, dogs: true, paddle: true, profile: 'Quick Weekend Woods Escape' },
+      { name: 'Greenfield State Park', location: 'Greenfield, NH', region: 'Monadnock Region, NH', cost: 35, signal: null, coffee: null, water: false, store: true, bathrooms: null, recycling: false, dogs: true, paddle: true, profile: 'Scenic Lake Paddling' },
+      { name: 'Mohawk Trail State Forest', location: 'Charlemont, MA', region: 'Berkshires / Western MA', cost: 17, signal: 1, coffee: null, water: false, store: false, bathrooms: null, recycling: false, dogs: true, paddle: false, profile: 'River & Mountain Solitude' }
+    ];
+
+    // Pre-loaded initial site reviews from Camping_Tracker_Cleaned-v3.xlsx
+    const INITIAL_REVIEWS = [
+      {
+        id: 'init-1',
+        campground: 'Lake Dennison',
+        siteNumber: '21',
+        dateVisited: '2021-07-15',
+        phoneSignal: 4,
+        privacy: 5,
+        bathroomDistance: 1,
+        dogFriendly: true,
+        paddleLaunch: true,
+        waterClose: true,
+        shadeLevel: true,
+        coffeeMinutes: 5,
+        notes: 'Top pick site; very private with quick walk to bathrooms and 5-min coffee run.'
+      },
+      {
+        id: 'init-2',
+        campground: 'Nickerson',
+        siteNumber: '78',
+        dateVisited: '2021-08-10',
+        phoneSignal: 5,
+        privacy: 4,
+        bathroomDistance: 1,
+        dogFriendly: true,
+        paddleLaunch: true,
+        waterClose: true,
+        shadeLevel: true,
+        coffeeMinutes: 10,
+        notes: 'Strong video signal; close to Jabra Bagel and Chocolate Sparrow.'
+      },
+      {
+        id: 'init-3',
+        campground: 'Lake Dennison',
+        siteNumber: '77',
+        dateVisited: '2021-07-16',
+        phoneSignal: 3,
+        privacy: 4,
+        bathroomDistance: 1,
+        dogFriendly: true,
+        paddleLaunch: true,
+        waterClose: true,
+        shadeLevel: false,
+        coffeeMinutes: 5,
+        notes: 'Very close to bathrooms; easy kayak launch access.'
+      },
+      {
+        id: 'init-4',
+        campground: 'Harold Parker',
+        siteNumber: '223',
+        dateVisited: '2021-09-05',
+        phoneSignal: 4,
+        privacy: 3,
+        bathroomDistance: 3,
+        dogFriendly: true,
+        paddleLaunch: true,
+        waterClose: false,
+        shadeLevel: true,
+        coffeeMinutes: null,
+        notes: 'Solid wooded site; near Heavenly Donuts and McKinnon’s.'
+      },
+      {
+        id: 'init-5',
+        campground: 'Sweetwater Forest',
+        siteNumber: 'General Tent Loop',
+        dateVisited: '2021-08-22',
+        phoneSignal: 4,
+        privacy: 3,
+        bathroomDistance: 4,
+        dogFriendly: true,
+        paddleLaunch: true,
+        waterClose: false,
+        shadeLevel: false,
+        coffeeMinutes: 15,
+        notes: 'Private Brewster campground; great cell signal and camp store.'
+      },
+      {
+        id: 'init-6',
+        campground: 'Myles Standish',
+        siteNumber: 'Charge Pond E35',
+        dateVisited: '2021-06-18',
+        phoneSignal: 2,
+        privacy: 3,
+        bathroomDistance: 4,
+        dogFriendly: true,
+        paddleLaunch: true,
+        waterClose: true,
+        shadeLevel: true,
+        coffeeMinutes: 20,
+        notes: 'Low cell reception (next to none); great pond biking and Water Wizz nearby.'
+      }
+    ];
+
+    const PHONE_LABELS = {
+      0: 'Nothing / No Service',
+      1: 'Phone Calls Only',
+      2: 'Next to None',
+      3: 'Spotty Data',
+      4: 'Music Streaming',
+      5: 'Video Streaming'
+    };
+
+    const PRIVACY_LABELS = {
+      1: 'Open / Exposed',
+      2: 'Minimal Buffer',
+      3: 'Moderate Woods',
+      4: 'Secluded',
+      5: 'Very Private'
+    };
+
+    const BATHROOM_LABELS = {
+      1: 'Very Close (Best)',
+      2: 'Short Walk',
+      3: 'Moderate Walk',
+      4: 'Long Walk',
+      5: 'Very Far'
+    };
+
+    const REGION_HIGHLIGHTS = {
+      'Central MA': 'Top overall score, $17 rate, 5-min coffee & direct lake launch',
+      'Cape Cod': 'Strongest amenities, camp stores, ponds & coastal access',
+      'South Shore / SE MA': 'Budget-friendly ($17) with great biking & pond paddling',
+      'North Shore / Merrimack': 'Convenient weekend access near donuts & local lakes',
+      'Monadnock Region, NH': 'Premier NH lake paddleboarding & sandy beach',
+      'White Mountains, NH': 'True off-grid mountain hiking & river access',
+      'Berkshires / Western MA': 'Secluded mountain river valley ($17/night)'
+    };
+
+    const STORAGE_KEY = 'ne_campsite_reviews_v1';
+    const CUSTOM_FB_KEY = 'ne_custom_firebase_config_v1';
+
+    // Optional: Paste your own Firebase config object here if you want it hardcoded before uploading to Netlify/Tiiny.host
+    const HARDCODED_EXTERNAL_FIREBASE_CONFIG = null;
+
+    // Application State
+    let reviews = [];
+    let currentPhone = 4;
+    let currentPrivacy = 4;
+    let currentBathroom = 1;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudConnected = false;
+    let unsubscribeReviews = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ne-camping-tracker';
+
+    function setSyncStatus(mode, label, detailText) {
+      const dot = document.getElementById('syncStatusDot');
+      const txt = document.getElementById('syncStatusText');
+      const accountLbl = document.getElementById('syncAccountLabel');
+      if (txt) txt.textContent = label;
+      if (accountLbl && detailText) accountLbl.textContent = detailText;
+      if (!dot) return;
+
+      dot.className = 'w-2 h-2 rounded-full';
+      if (mode === 'cloud') {
+        dot.classList.add('bg-emerald-400');
+      } else if (mode === 'local') {
+        dot.classList.add('bg-sky-400');
+      } else {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      }
+    }
+
+    function loadLocalReviews() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
+      }
+      return [...INITIAL_REVIEWS];
+    }
+
+    function saveLocalReviews(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.warn('Could not write localStorage:', e);
+      }
+    }
+
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return JSON.parse(__firebase_config);
+      }
+      if (HARDCODED_EXTERNAL_FIREBASE_CONFIG && HARDCODED_EXTERNAL_FIREBASE_CONFIG.apiKey) {
+        return HARDCODED_EXTERNAL_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = localStorage.getItem(CUSTOM_FB_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (e) {
+        console.warn('Invalid saved Firebase config:', e);
+      }
+      return null;
+    }
+
+    async function persistReviewRecord(reviewObj) {
+      if (isCloudConnected && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'campsite_reviews', reviewObj.id);
+        await setDoc(ref, reviewObj);
+      } else {
+        const idx = reviews.findIndex(r => r.id === reviewObj.id);
+        if (idx >= 0) reviews[idx] = reviewObj;
+        else reviews.unshift(reviewObj);
+        saveLocalReviews(reviews);
+        refreshAllViews();
+      }
+    }
+
+    async function removeReviewRecord(reviewId) {
+      if (isCloudConnected && db && currentUser) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'campsite_reviews', reviewId);
+        await deleteDoc(ref);
+      } else {
+        reviews = reviews.filter(r => r.id !== reviewId);
+        saveLocalReviews(reviews);
+        refreshAllViews();
+      }
+    }
+
+    async function resetAllReviewRecords() {
+      if (isCloudConnected && db && currentUser) {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'campsite_reviews');
+        const snap = await getDocs(colRef);
+        for (const d of snap.docs) {
+          await deleteDoc(d.ref);
+        }
+        for (const item of INITIAL_REVIEWS) {
+          await setDoc(doc(colRef, item.id), item);
+        }
+      } else {
+        reviews = [...INITIAL_REVIEWS];
+        saveLocalReviews(reviews);
+        refreshAllViews();
+      }
+    }
+
+    function refreshAllViews() {
+      populateCampgroundFilter();
+      renderReviewsList();
+      if (typeof renderLocationBreakdown === 'function') {
+        renderLocationBreakdown();
+      }
+    }
+
+    async function initStorageAndCloud() {
+      const fbConfig = resolveFirebaseConfig();
+      if (!fbConfig) {
+        isCloudConnected = false;
+        reviews = loadLocalReviews();
+        setSyncStatus('local', 'Local Mode (Click for Cloud)', 'Saved on this device (localStorage) • Click status pill to connect Firebase');
+        refreshAllViews();
+        return;
+      }
+
+      try {
+        setSyncStatus('connecting', 'Connecting Cloud...', 'Authenticating cloud session...');
+        const app = initializeApp(fbConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('No authenticated user');
+
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'campsite_reviews');
+        const initialSnap = await getDocs(colRef);
+        if (initialSnap.empty) {
+          const seedList = loadLocalReviews();
+          for (const item of seedList) {
+            await setDoc(doc(colRef, item.id), item);
+          }
+        }
+
+        if (unsubscribeReviews) unsubscribeReviews();
+        unsubscribeReviews = onSnapshot(
+          colRef,
+          (snapshot) => {
+            isCloudConnected = true;
+            const fetched = [];
+            snapshot.forEach((docSnap) => {
+              fetched.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            reviews = fetched;
+            saveLocalReviews(reviews);
+            setSyncStatus('cloud', 'Cloud Synced', `Cloud ID: ${currentUser.uid}`);
+            refreshAllViews();
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            isCloudConnected = false;
+            reviews = loadLocalReviews();
+            setSyncStatus('local', 'Offline / Local Mode', 'Cloud unavailable — saved locally on device');
+            refreshAllViews();
+          }
+        );
+      } catch (err) {
+        console.warn('Falling back to localStorage:', err);
+        isCloudConnected = false;
+        reviews = loadLocalReviews();
+        setSyncStatus('local', 'Local Mode (Click for Cloud)', 'Saved on this device • Click status pill to configure Firebase');
+        refreshAllViews();
+      }
+    }
+
+    window.openCloudSetupModal = function () {
+      const modal = document.getElementById('cloudSetupModal');
+      const input = document.getElementById('customFirebaseConfigInput');
+      try {
+        const existing = localStorage.getItem(CUSTOM_FB_KEY);
+        input.value = existing ? JSON.stringify(JSON.parse(existing), null, 2) : '';
+      } catch (e) {
+        input.value = '';
+      }
+      modal.classList.remove('hidden');
+    };
+
+    window.closeCloudSetupModal = function () {
+      document.getElementById('cloudSetupModal').classList.add('hidden');
+    };
+
+    window.saveCustomFirebaseConfig = function () {
+      const raw = document.getElementById('customFirebaseConfigInput').value.trim();
+      if (!raw) {
+        window.clearCustomFirebaseConfig();
+        return;
+      }
+      try {
+        // Allow pasting either pure JSON or "const firebaseConfig = { ... };"
+        const cleaned = raw
+          .replace(/^[^{]*/, '')
+          .replace(/;?\s*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        const parsed = JSON.parse(cleaned);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('Config must include apiKey and projectId.');
+          return;
+        }
+        localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
+        closeCloudSetupModal();
+        showToast('Firebase config saved! Reconnecting...');
+        setTimeout(() => window.location.reload(), 600);
+      } catch (err) {
+        showToast('Invalid JSON format. Paste the {...} object from Firebase.');
+      }
+    };
+
+    window.clearCustomFirebaseConfig = function () {
+      localStorage.removeItem(CUSTOM_FB_KEY);
+      closeCloudSetupModal();
+      showToast('Switched to Local Device Storage.');
+      setTimeout(() => window.location.reload(), 500);
+    };
+
+    // ==========================================
+    // Tab Switching Logic (Reviews vs Location Breakdown)
+    // ==========================================
+    window.switchMainTab = function (tabName) {
+      const panelReviews = document.getElementById('tabPanelReviews');
+      const panelBreakdown = document.getElementById('tabPanelBreakdown');
+      const btnReviews = document.getElementById('tabBtnReviews');
+      const btnBreakdown = document.getElementById('tabBtnBreakdown');
+
+      const activeClasses = ['bg-slatewarm-100', 'text-forest-900', 'shadow-xs'];
+      const inactiveClasses = ['text-forest-100', 'hover:text-white', 'hover:bg-forest-800/70'];
+
+      if (tabName === 'breakdown') {
+        panelReviews.classList.add('hidden');
+        panelBreakdown.classList.remove('hidden');
+
+        btnBreakdown.classList.remove(...inactiveClasses);
+        btnBreakdown.classList.add(...activeClasses);
+        btnReviews.classList.remove(...activeClasses);
+        btnReviews.classList.add(...inactiveClasses);
+
+        renderLocationBreakdown();
+      } else {
+        panelBreakdown.classList.add('hidden');
+        panelReviews.classList.remove('hidden');
+
+        btnReviews.classList.remove(...inactiveClasses);
+        btnReviews.classList.add(...activeClasses);
+        btnBreakdown.classList.remove(...activeClasses);
+        btnBreakdown.classList.add(...inactiveClasses);
+      }
+    };
+
+    // ==========================================
+    // Score & Tier Calculation Helpers
+    // ==========================================
+    function calculateScoreMetrics(phone, privacy, bathDist) {
+      const proximity = 6 - Number(bathDist);
+      const overall = (Number(phone) + Number(privacy) + proximity) / 3;
+      let tier = 'Fair';
+      if (overall >= 4.0) tier = 'Top Pick';
+      else if (overall >= 3.0) tier = 'Solid';
+      return {
+        proximity,
+        overall: Number(overall.toFixed(2)),
+        tier
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3000);
+    }
+
+    function showConfirmModal(title, body, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      modal.classList.remove('hidden');
+
+      const cancelBtn = document.getElementById('modalCancelBtn');
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        cancelBtn.onclick = null;
+        confirmBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      confirmBtn.onclick = async () => {
+        cleanup();
+        await onConfirm();
+      };
+    }
+
+    // ==========================================
+    // Interactive Rating Selectors & Live Preview
+    // ==========================================
+    function renderRatingButtons() {
+      // 1. Phone Signal (0 - 5)
+      const phoneWrap = document.getElementById('phoneSelector');
+      phoneWrap.innerHTML = '';
+      for (let i = 0; i <= 5; i++) {
+        const isSelected = currentPhone === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rating-btn py-2.5 px-2 rounded-xl border text-center flex flex-col items-center justify-center ${
+          isSelected
+            ? 'bg-forest-700 border-forest-800 text-white shadow-sm font-bold'
+            : 'bg-white border-slatewarm-200 text-slatewarm-900 hover:border-forest-400 font-semibold'
+        }`;
+        btn.innerHTML = `<span class="text-sm leading-none">${i}</span><span class="text-[10px] mt-1 opacity-85 truncate max-w-full">${PHONE_LABELS[i].split(' ')[0]}</span>`;
+        btn.onclick = () => {
+          currentPhone = i;
+          renderRatingButtons();
+          updateLivePreview();
+        };
+        phoneWrap.appendChild(btn);
+      }
+      document.getElementById('phoneDesc').textContent = `${currentPhone} = ${PHONE_LABELS[currentPhone]}`;
+      document.getElementById('phoneBadge').textContent = `${currentPhone} / 5`;
+
+      // 2. Site Privacy (1 - 5)
+      const privWrap = document.getElementById('privacySelector');
+      privWrap.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const isSelected = currentPrivacy === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rating-btn py-2.5 px-2 rounded-xl border text-center flex flex-col items-center justify-center ${
+          isSelected
+            ? 'bg-forest-700 border-forest-800 text-white shadow-sm font-bold'
+            : 'bg-white border-slatewarm-200 text-slatewarm-900 hover:border-forest-400 font-semibold'
+        }`;
+        btn.innerHTML = `<span class="text-sm leading-none">${i}</span><span class="text-[10px] mt-1 opacity-85 truncate max-w-full">${PRIVACY_LABELS[i].split(' ')[0]}</span>`;
+        btn.onclick = () => {
+          currentPrivacy = i;
+          renderRatingButtons();
+          updateLivePreview();
+        };
+        privWrap.appendChild(btn);
+      }
+      document.getElementById('privacyDesc').textContent = `${currentPrivacy} = ${PRIVACY_LABELS[currentPrivacy]}`;
+      document.getElementById('privacyBadge').textContent = `${currentPrivacy} / 5`;
+
+      // 3. Bathroom Distance (1 - 5)
+      const bathWrap = document.getElementById('bathroomSelector');
+      bathWrap.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const isSelected = currentBathroom === i;
+        const prox = 6 - i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rating-btn py-2.5 px-2 rounded-xl border text-center flex flex-col items-center justify-center ${
+          isSelected
+            ? 'bg-forest-700 border-forest-800 text-white shadow-sm font-bold'
+            : 'bg-white border-slatewarm-200 text-slatewarm-900 hover:border-forest-400 font-semibold'
+        }`;
+        btn.innerHTML = `<span class="text-sm leading-none">${i}</span><span class="text-[10px] mt-1 opacity-85">${prox}pt prox</span>`;
+        btn.onclick = () => {
+          currentBathroom = i;
+          renderRatingButtons();
+          updateLivePreview();
+        };
+        bathWrap.appendChild(btn);
+      }
+      const proxPts = 6 - currentBathroom;
+      document.getElementById('bathroomDesc').textContent = `${currentBathroom} = ${BATHROOM_LABELS[currentBathroom]} → ${proxPts} Proximity Pts`;
+      document.getElementById('bathroomBadge').textContent = `Dist: ${currentBathroom} (${proxPts}/5 Pts)`;
+    }
+
+    function updateLivePreview() {
+      const selectVal = document.getElementById('campgroundSelect').value;
+      const customVal = document.getElementById('customCampgroundInput').value.trim();
+      const cgName = selectVal === '__OTHER__' ? (customVal || 'New Campground') : selectVal;
+      const siteNum = document.getElementById('siteNumberInput').value.trim();
+
+      document.getElementById('previewCampgroundName').textContent = cgName;
+      document.getElementById('previewSiteLabel').textContent = siteNum ? `Site # ${siteNum}` : 'Site # —';
+
+      const { proximity, overall, tier } = calculateScoreMetrics(currentPhone, currentPrivacy, currentBathroom);
+      document.getElementById('previewOverallScore').textContent = overall.toFixed(2);
+
+      const tierBadge = document.getElementById('previewTierBadge');
+      tierBadge.textContent = tier;
+      tierBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold ';
+      if (tier === 'Top Pick') {
+        tierBadge.className += 'bg-emerald-400 text-forest-950';
+      } else if (tier === 'Solid') {
+        tierBadge.className += 'bg-gold-400 text-forest-950';
+      } else {
+        tierBadge.className += 'bg-rose-400 text-white';
+      }
+
+      document.getElementById('barPhoneText').textContent = `${currentPhone.toFixed(1)} / 5`;
+      document.getElementById('barPhoneFill').style.width = `${(currentPhone / 5) * 100}%`;
+
+      document.getElementById('barPrivacyText').textContent = `${currentPrivacy.toFixed(1)} / 5`;
+      document.getElementById('barPrivacyFill').style.width = `${(currentPrivacy / 5) * 100}%`;
+
+      document.getElementById('barBathroomText').textContent = `${proximity.toFixed(1)} / 5`;
+      document.getElementById('barBathroomFill').style.width = `${(proximity / 5) * 100}%`;
+
+      const tagsWrap = document.getElementById('previewTagsContainer');
+      const tags = [];
+      if (document.getElementById('tagDogFriendly').checked) tags.push('🐾 Dog-Friendly');
+      if (document.getElementById('tagPaddleLaunch').checked) tags.push('🛶 Paddle/Kayak');
+      if (document.getElementById('tagWaterClose').checked) tags.push('💧 Water Close');
+      if (document.getElementById('tagShadeLevel').checked) tags.push('🌲 Shade/Level');
+      const coffeeMins = document.getElementById('coffeeMinutesInput').value;
+      if (coffeeMins !== '' && Number(coffeeMins) >= 0) tags.push(`☕ ${coffeeMins}m Coffee`);
+
+      tagsWrap.innerHTML = tags
+        .map(t => `<span class="px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-forest-800 text-xs font-semibold">${escapeHtml(t)}</span>`)
+        .join('');
+    }
+
+    // ==========================================
+    // Saved Reviews List & Filtering
+    // ==========================================
+    function populateCampgroundFilter() {
+      const filterSelect = document.getElementById('filterCampground');
+      const prevVal = filterSelect.value;
+      const names = Array.from(new Set([
+        ...CAMPGROUND_DATA.map(c => c.name),
+        ...reviews.map(r => r.campground)
+      ])).sort();
+
+      filterSelect.innerHTML = '<option value="ALL">All Campgrounds</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+      if ([...filterSelect.options].some(o => o.value === prevVal)) {
+        filterSelect.value = prevVal;
+      }
+    }
+
+    function renderReviewsList() {
+      const container = document.getElementById('reviewsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const cgFilter = document.getElementById('filterCampground').value;
+      const tierFilter = document.getElementById('filterTier').value;
+
+      document.getElementById('logTotalBadge').textContent = `${reviews.length} Site${reviews.length === 1 ? '' : 's'}`;
+
+      const filtered = reviews.filter(r => {
+        const { tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
+        const matchesCg = cgFilter === 'ALL' || r.campground === cgFilter;
+        const matchesTier = tierFilter === 'ALL' || tier === tierFilter;
+        return matchesCg && matchesTier;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map(r => {
+        const { proximity, overall, tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
+        const tierStyle = tier === 'Top Pick'
+          ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+          : tier === 'Solid'
+            ? 'bg-gold-100 text-amber-900 border-gold-400/40'
+            : 'bg-rose-100 text-rose-900 border-rose-200';
+
+        const badges = [];
+        if (r.dogFriendly) badges.push('🐾 Dogs OK');
+        if (r.paddleLaunch) badges.push('🛶 Launch');
+        if (r.waterClose) badges.push('💧 Water');
+        if (r.shadeLevel) badges.push('🌲 Shade');
+        if (r.coffeeMinutes !== null && r.coffeeMinutes !== undefined && r.coffeeMinutes !== '') {
+          badges.push(`☕ ${r.coffeeMinutes}m`);
+        }
+
+        return `
+          <article class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50/70 hover:bg-white p-4 sm:p-5 transition shadow-2xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-base font-extrabold text-slatewarm-900">${escapeHtml(r.campground)}</h3>
+                    <span class="px-2 py-0.5 rounded-md bg-white border border-slatewarm-200 text-xs font-bold text-forest-800">Site #${escapeHtml(r.siteNumber)}</span>
+                  </div>
+                  <p class="text-xs text-slatewarm-700 mt-0.5">${r.dateVisited ? `Visited ${escapeHtml(r.dateVisited)}` : 'Saved Site Evaluation'}</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="text-right">
+                    <span class="text-lg font-black text-forest-800">${overall.toFixed(2)}</span>
+                    <span class="block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tierStyle}">${tier}</span>
+                  </div>
+                  <button type="button" onclick="deleteReviewById('${escapeHtml(r.id)}')" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Review">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3-Metric Pill Row -->
+              <div class="grid grid-cols-3 gap-2 mt-3.5 text-center">
+                <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
+                  <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Signal</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${r.phoneSignal} / 5</span>
+                </div>
+                <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
+                  <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Privacy</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${r.privacy} / 5</span>
+                </div>
+                <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
+                  <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Bath Prox</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${proximity} / 5 <span class="text-[10px] font-normal text-slatewarm-700">(d:${r.bathroomDistance})</span></span>
+                </div>
+              </div>
+
+              ${r.notes ? `<p class="text-xs text-slatewarm-800 mt-3 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-slatewarm-200/60">${escapeHtml(r.notes)}</p>` : ''}
+            </div>
+
+            ${badges.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-forest-50 text-forest-800 border border-forest-200/70 text-[11px] font-semibold">${escapeHtml(b)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.deleteReviewById = function (id) {
+      showConfirmModal(
+        'Delete Site Review?',
+        'This will remove this site review and recalculate your Location Breakdown scores.',
+        async () => {
+          await removeReviewRecord(id);
+          showToast('Site review deleted.');
+        }
+      );
+    };
+
+    // ==========================================
+    // Tab 2: 6-Pillar Location Breakdown & Scorecard
+    // ==========================================
+    function computeLocationScores() {
+      const scored = CAMPGROUND_DATA.map(cg => {
+        const matchingReviews = reviews.filter(r => r.campground.toLowerCase() === cg.name.toLowerCase());
+
+        // 1. Avg Site Rating (25%): average of logged site reviews or neutral 3.50
+        let avgSiteRating = 3.5;
+        let hasLoggedReviews = false;
+        if (matchingReviews.length > 0) {
+          hasLoggedReviews = true;
+          const sum = matchingReviews.reduce((acc, r) => acc + calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance).overall, 0);
+          avgSiteRating = sum / matchingReviews.length;
+        }
+
+        // 2. Value Score (20%)
+        let valueScore = 2.0;
+        if (cg.cost <= 17) valueScore = 5.0;
+        else if (cg.cost <= 22) valueScore = 4.2;
+        else if (cg.cost <= 35) valueScore = 3.0;
+
+        // 3. Paddling & Dog Score (20%)
+        const paddleDogScore = (cg.dogs ? 2.5 : 1.0) + (cg.paddle ? 2.5 : 1.5);
+
+        // 4. Signal Score (15%): master sheet value or fallback to site review average or 2.5
+        let signalScore = cg.signal;
+        if (signalScore === null || signalScore === undefined) {
+          if (matchingReviews.length > 0) {
+            signalScore = matchingReviews.reduce((acc, r) => acc + Number(r.phoneSignal), 0) / matchingReviews.length;
+          } else {
+            signalScore = 2.5;
+          }
+        }
+
+        // 5. Amenity Index (10%)
+        const bathPts = cg.bathrooms === null || cg.bathrooms === undefined ? 0.5 : (cg.bathrooms >= 3 ? 1.5 : 1.0);
+        const amenityScore = Math.min(5.0, (cg.water ? 1.5 : 0) + (cg.store ? 1.5 : 0) + bathPts + (cg.recycling ? 0.5 : 0));
+
+        // 6. Coffee Proximity (10%)
+        let coffeeScore = 3.0;
+        if (cg.coffee !== null && cg.coffee !== undefined) {
+          if (cg.coffee <= 5) coffeeScore = 5.0;
+          else if (cg.coffee <= 10) coffeeScore = 4.0;
+          else if (cg.coffee <= 15) coffeeScore = 3.0;
+          else coffeeScore = 2.0;
+        }
+
+        const composite = Number((
+          0.25 * avgSiteRating +
+          0.20 * valueScore +
+          0.20 * paddleDogScore +
+          0.15 * signalScore +
+          0.10 * amenityScore +
+          0.10 * coffeeScore
+        ).toFixed(2));
+
+        return {
+          ...cg,
+          reviewCount: matchingReviews.length,
+          hasLoggedReviews,
+          avgSiteRating: Number(avgSiteRating.toFixed(2)),
+          valueScore: Number(valueScore.toFixed(1)),
+          paddleDogScore: Number(paddleDogScore.toFixed(1)),
+          signalScore: Number(signalScore.toFixed(1)),
+          amenityScore: Number(amenityScore.toFixed(1)),
+          coffeeScore: Number(coffeeScore.toFixed(1)),
+          composite
+        };
+      });
+
+      // Assign Rank (1 = highest composite)
+      const byScoreDesc = [...scored].sort((a, b) => b.composite - a.composite);
+      scored.forEach(item => {
+        item.rank = byScoreDesc.findIndex(x => x.composite === item.composite) + 1;
+      });
+
+      return scored;
+    }
+
+    function computeRegionalRollup(scoredParks) {
+      const regions = Object.keys(REGION_HIGHLIGHTS);
+      return regions.map(regName => {
+        const parks = scoredParks.filter(p => p.region === regName);
+        const count = parks.length;
+        const avg = (fn) => count ? parks.reduce((acc, p) => acc + fn(p), 0) / count : 0;
+
+        return {
+          region: regName,
+          count,
+          avgCost: avg(p => p.cost),
+          avgSignal: avg(p => p.signalScore),
+          avgPaddleDog: avg(p => p.paddleDogScore),
+          avgValue: avg(p => p.valueScore),
+          avgSiteRating: avg(p => p.avgSiteRating),
+          avgComposite: Number(avg(p => p.composite).toFixed(2)),
+          highlight: REGION_HIGHLIGHTS[regName]
+        };
+      }).sort((a, b) => b.avgComposite - a.avgComposite);
+    }
+
+    window.renderLocationBreakdown = function () {
+      const scoredParks = computeLocationScores();
+      const regionalData = computeRegionalRollup(scoredParks);
+
+      // 1. Render Top 5 Executive KPI Cards
+      const topRegion = regionalData[0];
+      const topPark = [...scoredParks].sort((a, b) => b.composite - a.composite)[0];
+      const bestValuePark = [...scoredParks].filter(p => p.cost <= 20).sort((a, b) => b.composite - a.composite)[0];
+      const maxSignalParks = scoredParks.filter(p => p.signalScore === 5).map(p => p.name).join(' & ');
+      const avgNightlyCost = scoredParks.reduce((acc, p) => acc + p.cost, 0) / scoredParks.length;
+
+      const kpiCards = [
+        {
+          label: 'TOP RATED REGION',
+          value: topRegion ? topRegion.region : '—',
+          sub: topRegion ? `${topRegion.avgComposite.toFixed(2)} / 5.0 Regional Avg` : '',
+          accent: 'border-l-forest-700 bg-white'
+        },
+        {
+          label: '#1 OVERALL CAMPGROUND',
+          value: topPark ? topPark.name : '—',
+          sub: topPark ? `${topPark.composite.toFixed(2)} Composite Score` : '',
+          accent: 'border-l-gold-500 bg-gold-50/70'
+        },
+        {
+          label: 'BEST VALUE PICK (≤ $20)',
+          value: bestValuePark ? bestValuePark.name : '—',
+          sub: bestValuePark ? `$${bestValuePark.cost}/night • High Score & Amenities` : '',
+          accent: 'border-l-gold-500 bg-gold-50/70'
+        },
+        {
+          label: 'STRONGEST CELL COVERAGE',
+          value: maxSignalParks || '—',
+          sub: '5.0 / 5 Signal (Video Streaming)',
+          accent: 'border-l-forest-700 bg-white'
+        },
+        {
+          label: 'AVERAGE NIGHTLY TENT RATE',
+          value: `$${avgNightlyCost.toFixed(2)}`,
+          sub: `Across all ${scoredParks.length} MA & NH parks`,
+          accent: 'border-l-forest-700 bg-white'
+        }
+      ];
+
+      document.getElementById('kpiCardsGrid').innerHTML = kpiCards.map(k => `
+        <div class="rounded-2xl border border-slatewarm-200 border-l-4 ${k.accent} p-4 shadow-2xs flex flex-col justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slatewarm-700">${escapeHtml(k.label)}</span>
+          <div class="text-base sm:text-lg font-black text-forest-900 mt-1.5 leading-snug">${escapeHtml(k.value)}</div>
+          <span class="text-[11px] font-medium text-forest-700 italic mt-1">${escapeHtml(k.sub)}</span>
+        </div>
+      `).join('');
+
+      // 2. Render Interactive Campground Location Scorecard Table
+      const regionFilter = document.getElementById('scorecardRegionFilter').value;
+      const sortMode = document.getElementById('scorecardSortSelect').value;
+
+      let filteredParks = scoredParks.filter(p => regionFilter === 'ALL' || p.region === regionFilter);
+      filteredParks.sort((a, b) => {
+        if (sortMode === 'cost') return a.cost - b.cost || b.composite - a.composite;
+        if (sortMode === 'signal') return b.signalScore - a.signalScore || b.composite - a.composite;
+        if (sortMode === 'siteRating') return b.avgSiteRating - a.avgSiteRating || b.composite - a.composite;
+        return b.composite - a.composite;
+      });
+
+      const miniBar = (val, max = 5, colorClass = 'bg-forest-600') => `
+        <div class="flex flex-col gap-1 min-w-[68px]">
+          <span class="text-xs font-bold text-slatewarm-900">${val.toFixed(1)}</span>
+          <div class="w-full h-1.5 bg-slatewarm-100 rounded-full overflow-hidden">
+            <div class="h-full ${colorClass} rounded-full" style="width: ${Math.min(100, (val / max) * 100)}%"></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('scorecardTableBody').innerHTML = filteredParks.map(p => {
+        const compBadge = p.composite >= 4.0
+          ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+          : p.composite >= 3.3
+            ? 'bg-gold-100 text-amber-900 border-gold-400/50'
+            : 'bg-rose-100 text-rose-900 border-rose-200';
+
+        return `
+          <tr class="hover:bg-forest-50/50 transition">
+            <td class="py-3.5 pl-4 pr-2 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black ${p.rank === 1 ? 'bg-gold-500 text-forest-950' : p.rank <= 3 ? 'bg-forest-800 text-white' : 'bg-slatewarm-100 text-slatewarm-800'}">
+                #${p.rank}
+              </span>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="font-extrabold text-slatewarm-900">${escapeHtml(p.name)}</div>
+              <div class="text-xs text-slatewarm-700">${escapeHtml(p.location)} • <span class="font-semibold text-forest-700">${escapeHtml(p.region)}</span></div>
+            </td>
+            <td class="py-3.5 px-2.5 text-center font-bold text-slatewarm-900 whitespace-nowrap">$${p.cost}</td>
+            <td class="py-3.5 px-2.5">
+              ${miniBar(p.avgSiteRating, 5, p.hasLoggedReviews ? 'bg-emerald-600' : 'bg-slatewarm-400')}
+              <span class="text-[10px] text-slatewarm-700">${p.hasLoggedReviews ? `${p.reviewCount} review${p.reviewCount > 1 ? 's' : ''}` : 'Default 3.50'}</span>
+            </td>
+            <td class="py-3.5 px-2.5">${miniBar(p.valueScore, 5, 'bg-gold-500')}</td>
+            <td class="py-3.5 px-2.5">${miniBar(p.paddleDogScore, 5, 'bg-forest-600')}</td>
+            <td class="py-3.5 px-2.5">${miniBar(p.signalScore, 5, 'bg-sky-600')}</td>
+            <td class="py-3.5 px-2.5">${miniBar(p.amenityScore, 5, 'bg-forest-500')}</td>
+            <td class="py-3.5 px-2.5">${miniBar(p.coffeeScore, 5, 'bg-amber-700')}</td>
+            <td class="py-3.5 px-3 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-xl border text-xs font-black ${compBadge}">${p.composite.toFixed(2)}</span>
+            </td>
+            <td class="py-3.5 pl-2.5 pr-4 text-xs font-medium text-slatewarm-800">${escapeHtml(p.profile)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 3. Render Horizontal Bar Chart 1: Composite Score by Campground
+      const sortedForChart = [...scoredParks].sort((a, b) => b.composite - a.composite);
+      document.getElementById('campgroundBarChart').innerHTML = sortedForChart.map(p => {
+        const pct = Math.min(100, (p.composite / 5) * 100);
+        const barColor = p.composite >= 4.0 ? 'bg-forest-700' : p.composite >= 3.3 ? 'bg-forest-500' : 'bg-amber-500';
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slatewarm-900">#${p.rank} ${escapeHtml(p.name)} <span class="font-normal text-slatewarm-700">(${escapeHtml(p.region)})</span></span>
+              <span class="text-forest-900">${p.composite.toFixed(2)}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. Render Bar Chart 2: Regional Composite vs. Value Score
+      document.getElementById('regionalBarChart').innerHTML = regionalData.map(reg => `
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slatewarm-900">${escapeHtml(reg.region)}</span>
+            <span class="text-forest-800">${reg.avgComposite.toFixed(2)} <span class="text-slatewarm-700 font-normal">/ Val ${reg.avgValue.toFixed(1)}</span></span>
+          </div>
+          <div class="space-y-1">
+            <div class="w-full h-2 bg-slatewarm-100 rounded-full overflow-hidden">
+              <div class="h-full bg-forest-700 rounded-full" style="width: ${(reg.avgComposite / 5) * 100}%"></div>
+            </div>
+            <div class="w-full h-1.5 bg-slatewarm-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gold-500 rounded-full" style="width: ${(reg.avgValue / 5) * 100}%"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 5. Render Geographic Region Roll-Up Table
+      document.getElementById('regionRollupBody').innerHTML = regionalData.map((reg, idx) => `
+        <tr class="${idx % 2 === 1 ? 'bg-slatewarm-50/60' : 'bg-white'} hover:bg-forest-50/50 transition">
+          <td class="py-3.5 pl-4 pr-3 font-extrabold text-slatewarm-900 whitespace-nowrap">${escapeHtml(reg.region)}</td>
+          <td class="py-3.5 px-2.5 text-center font-semibold text-slatewarm-800">${reg.count}</td>
+          <td class="py-3.5 px-2.5 text-center font-semibold text-slatewarm-900">$${reg.avgCost.toFixed(2)}</td>
+          <td class="py-3.5 px-2.5 text-center text-slatewarm-800">${reg.avgSignal.toFixed(1)}</td>
+          <td class="py-3.5 px-2.5 text-center text-slatewarm-800">${reg.avgPaddleDog.toFixed(1)}</td>
+          <td class="py-3.5 px-2.5 text-center text-slatewarm-800">${reg.avgValue.toFixed(1)}</td>
+          <td class="py-3.5 px-2.5 text-center text-slatewarm-800">${reg.avgSiteRating.toFixed(2)}</td>
+          <td class="py-3.5 px-3 text-center">
+            <span class="px-2.5 py-1 rounded-lg bg-forest-100 text-forest-900 font-black text-xs">${reg.avgComposite.toFixed(2)}</span>
+          </td>
+          <td class="py-3.5 pl-2.5 pr-4 text-xs text-slatewarm-700">${escapeHtml(reg.highlight)}</td>
+        </tr>
+      `).join('');
+    };
+
+    // ==========================================
+    // Excel-Compatible CSV Export
+    // ==========================================
+    window.exportToCSV = function () {
+      const headers = [
+        'Campground',
+        'Site #',
+        'Phone Signal (0-5)',
+        'Privacy (1-5)',
+        'Bathroom Distance (1-5)',
+        'Bathroom Proximity (1-5)',
+        'Overall Site Score (1-5)',
+        'Rating Tier',
+        'Date Visited',
+        'Dog Friendly',
+        'Paddle Launch',
+        'Water Close',
+        'Shade & Level',
+        'Coffee Travel (min)',
+        'Notes'
+      ];
+
+      const csvEscape = (val) => {
+        if (val === null || val === undefined) return '';
+        const str = String(val);
+        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const rows = reviews.map(r => {
+        const { proximity, overall, tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
+        return [
+          r.campground,
+          r.siteNumber,
+          r.phoneSignal,
+          r.privacy,
+          r.bathroomDistance,
+          proximity,
+          overall.toFixed(2),
+          tier,
+          r.dateVisited || '',
+          r.dogFriendly ? 'Yes' : 'No',
+          r.paddleLaunch ? 'Yes' : 'No',
+          r.waterClose ? 'Yes' : 'No',
+          r.shadeLevel ? 'Yes' : 'No',
+          r.coffeeMinutes ?? '',
+          r.notes || ''
+        ].map(csvEscape).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Burns_Camping_Reviews_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported! Ready to open in Excel.');
+    };
+
+    function getCleanHtmlSource() {
+      const clone = document.documentElement.cloneNode(true);
+      // Clear dynamically injected containers in the clone so the exported HTML boots cleanly
+      const dynamicIds = [
+        'phoneSelector', 'privacySelector', 'bathroomSelector',
+        'previewTagsContainer', 'reviewsContainer', 'kpiCardsGrid',
+        'scorecardTableBody', 'campgroundBarChart', 'regionalBarChart', 'regionRollupBody'
+      ];
+      dynamicIds.forEach(id => {
+        const el = clone.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+      const toastEl = clone.querySelector('#toast');
+      if (toastEl) toastEl.classList.add('hidden', 'translate-y-4', 'opacity-0');
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    window.downloadHtmlFile = function () {
+      const htmlSource = getCleanHtmlSource();
+      const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'burns-camping-tracker-companion.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Saved burns-camping-tracker-companion.html to your Downloads folder!');
+    };
+
+    // ==========================================
+    // Form Listeners & App Bootstrap
+    // ==========================================
+    document.getElementById('campgroundSelect').addEventListener('change', (e) => {
+      const customWrap = document.getElementById('customCampgroundWrap');
+      const customInput = document.getElementById('customCampgroundInput');
+      if (e.target.value === '__OTHER__') {
+        customWrap.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customWrap.classList.add('hidden');
+        customInput.required = false;
+      }
+      updateLivePreview();
+    });
+
+    ['customCampgroundInput', 'siteNumberInput', 'coffeeMinutesInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateLivePreview);
+    });
+
+    ['tagDogFriendly', 'tagPaddleLaunch', 'tagWaterClose', 'tagShadeLevel'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateLivePreview);
+    });
+
+    document.getElementById('resetFormBtn').addEventListener('click', () => {
+      document.getElementById('reviewForm').reset();
+      document.getElementById('customCampgroundWrap').classList.add('hidden');
+      currentPhone = 4;
+      currentPrivacy = 4;
+      currentBathroom = 1;
+      renderRatingButtons();
+      updateLivePreview();
+      showToast('Form cleared.');
+    });
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const selectVal = document.getElementById('campgroundSelect').value;
+      const customVal = document.getElementById('customCampgroundInput').value.trim();
+      const campgroundName = selectVal === '__OTHER__' ? customVal : selectVal;
+      const siteNumber = document.getElementById('siteNumberInput').value.trim();
+
+      if (!campgroundName || !siteNumber) {
+        showToast('Please enter both a campground and site number.');
+        return;
+      }
+
+      const coffeeRaw = document.getElementById('coffeeMinutesInput').value;
+      const newReview = {
+        id: `rev-${Date.now()}`,
+        campground: campgroundName,
+        siteNumber,
+        dateVisited: document.getElementById('dateVisitedInput').value || new Date().toISOString().slice(0, 10),
+        phoneSignal: currentPhone,
+        privacy: currentPrivacy,
+        bathroomDistance: currentBathroom,
+        dogFriendly: document.getElementById('tagDogFriendly').checked,
+        paddleLaunch: document.getElementById('tagPaddleLaunch').checked,
+        waterClose: document.getElementById('tagWaterClose').checked,
+        shadeLevel: document.getElementById('tagShadeLevel').checked,
+        coffeeMinutes: coffeeRaw !== '' ? Number(coffeeRaw) : null,
+        notes: document.getElementById('notesInput').value.trim(),
+        createdAt: Date.now()
+      };
+
+      await persistReviewRecord(newReview);
+      document.getElementById('siteNumberInput').value = '';
+      document.getElementById('notesInput').value = '';
+      updateLivePreview();
+      showToast(`Saved ${campgroundName} Site #${siteNumber}!`);
+    });
+
+    document.getElementById('filterCampground').addEventListener('change', renderReviewsList);
+    document.getElementById('filterTier').addEventListener('change', renderReviewsList);
+    document.getElementById('scorecardRegionFilter').addEventListener('change', renderLocationBreakdown);
+    document.getElementById('scorecardSortSelect').addEventListener('change', renderLocationBreakdown);
+
+    document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+      showConfirmModal(
+        'Reset to Default 6 Sites?',
+        'This will replace your current saved reviews with the original 6 spreadsheet site records.',
+        async () => {
+          await resetAllReviewRecords();
+          showToast('Restored default 6 site reviews.');
+        }
+      );
+    });
+
+    // Boot App
+    renderRatingButtons();
+    updateLivePreview();
+    initStorageAndCloud();
+  </script>
+
+</body></html>
