@@ -297,14 +297,14 @@
       </div>
 
       <!-- Top Navigation Tabs -->
-      <nav role="tablist" aria-label="Main Sections" class="flex flex-wrap items-end gap-2 pt-1">
-        <button type="button" id="tabBtnReviews" role="tab" aria-selected="true" aria-controls="tabPanelReviews" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm">
+      <nav role="tablist" aria-label="Main Sections" class="flex flex-nowrap items-end gap-1.5 sm:gap-2 pt-1 overflow-x-auto">
+        <button type="button" id="tabBtnReviews" role="tab" aria-selected="true" aria-controls="tabPanelReviews" class="whitespace-nowrap shrink-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 bg-slatewarm-100 text-forest-900 shadow-sm">
           <span>📝 Site Reviews</span>
         </button>
-        <button type="button" id="tabBtnBreakdown" role="tab" aria-selected="false" aria-controls="tabPanelBreakdown" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
+        <button type="button" id="tabBtnBreakdown" role="tab" aria-selected="false" aria-controls="tabPanelBreakdown" class="whitespace-nowrap shrink-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
           <span>📊 Campground Breakdown</span>
         </button>
-        <button type="button" id="tabBtnProfile" role="tab" aria-selected="false" aria-controls="tabPanelProfile" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
+        <button type="button" id="tabBtnProfile" role="tab" aria-selected="false" aria-controls="tabPanelProfile" class="whitespace-nowrap shrink-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
           <span>👤 User Profile Coming Soon?</span>
         </button>
       </nav>
@@ -2600,8 +2600,8 @@
         profile: document.getElementById('tabBtnProfile')
       };
 
-      const activeClasses = 'px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm';
-      const inactiveClasses = 'px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white';
+      const activeClasses = 'whitespace-nowrap shrink-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 bg-slatewarm-100 text-forest-900 shadow-sm';
+      const inactiveClasses = 'whitespace-nowrap shrink-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white';
 
       Object.keys(panels).forEach(key => {
         const isCurrent = key === activeTab;
