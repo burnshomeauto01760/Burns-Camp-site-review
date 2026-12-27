@@ -332,13 +332,13 @@
           <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
           </svg>
-          <span>Site Review Form &amp; Log</span>
+          <span>Review Form</span>
         </button>
         <button type="button" id="tabBtnBreakdown" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold text-forest-100 hover:text-white hover:bg-forest-800/70 flex items-center gap-2 transition whitespace-nowrap">
           <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
           </svg>
-          <span>Location Breakdown &amp; Scorecard</span>
+          <span>Campground Breakdown</span>
         </button>
       </nav>
     </div>
@@ -643,7 +643,12 @@
         </aside>
       </section>
 
-      <!-- Campground Quick-Links Directory (Directly Underneath New Review Form) -->
+    </div><!-- End Tab 1: Review Form Only -->
+
+    <!-- TAB 2: CAMPGROUND BREAKDOWN & REVIEWS -->
+    <div id="tabPanelBreakdown" class="hidden space-y-8">
+
+      <!-- Campground Quick-Links Directory & Selected Reviews Drawer -->
       <section id="campgroundLinksSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5 scroll-mt-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slatewarm-100 pb-4">
           <div>
@@ -653,7 +658,7 @@
               <span id="campgroundLinksCount" class="px-2.5 py-0.5 rounded-full bg-slatewarm-100 text-slatewarm-700 text-xs font-bold">10 Campgrounds</span>
             </div>
             <p class="text-xs sm:text-sm text-slatewarm-700 mt-1">
-              Click any campground link below to view its site reviews • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
+              Click any campground below (or in the scorecard table) to view its site reviews • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
             </p>
           </div>
 
@@ -672,7 +677,7 @@
 
         <nav id="campgroundQuickLinks" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Campground Review Links"></nav>
 
-        <!-- Selected Campground Reviews Drawer (Shown ONLY when a campground link is clicked) -->
+        <!-- Selected Campground Reviews Drawer (Shown ONLY when a campground is clicked) -->
         <div id="savedLogSection" class="hidden pt-5 border-t border-slatewarm-200 space-y-5 scroll-mt-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
@@ -708,15 +713,10 @@
           <!-- Empty State for Selected Campground -->
           <div id="emptyState" class="hidden text-center py-10 px-4 bg-slatewarm-50 rounded-2xl border border-dashed border-slatewarm-300 space-y-2">
             <p id="emptyStateTitle" class="text-base font-bold text-slatewarm-900">No site reviews yet</p>
-            <p id="emptyStateBody" class="text-sm text-slatewarm-700">Be the first to log a review for this campground using the form above.</p>
+            <p id="emptyStateBody" class="text-sm text-slatewarm-700">Click "+ Add Review" above to log the first campsite review for this campground.</p>
           </div>
         </div>
       </section>
-
-    </div><!-- End Tab 1 -->
-
-    <!-- TAB 2: LOCATION BREAKDOWN & REGIONAL SCORECARD -->
-    <div id="tabPanelBreakdown" class="hidden space-y-8">
 
       <!-- Executive KPI Summary Banner (5 Cards) -->
       <section aria-label="Executive KPI Summary">
@@ -2433,6 +2433,7 @@
         customInput.value = campgroundName;
       }
       updateLivePreview();
+      switchMainTab('reviews');
       document.getElementById('reviewForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
       document.getElementById('siteNumberInput').focus();
     }
@@ -2444,19 +2445,21 @@
       const match = getOrderedCampgroundsWithMeta().find(cg => cg.slug === hash);
       if (match) {
         selectedCampgroundName = match.name;
+        switchMainTab('breakdown');
       }
     }
 
     function openCampgroundReviews(campgroundName, shouldScroll = true) {
       selectedCampgroundName = campgroundName;
       document.getElementById('filterTier').value = 'ALL';
+      switchMainTab('breakdown');
       renderCampgroundQuickLinks();
       renderReviewsList();
       const slug = slugifyCampground(campgroundName);
       history.replaceState(null, '', '#' + slug);
       if (shouldScroll) {
         const panel = document.getElementById('savedLogSection');
-        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -2948,14 +2951,14 @@
             : 'bg-rose-100 text-rose-900 border-rose-200';
 
         return `
-          <tr class="hover:bg-forest-50/50 transition">
+          <tr data-scorecard-campground="${escapeHtml(p.name)}" title="Click to view reviews for ${escapeHtml(p.name)}" class="hover:bg-forest-50/70 transition cursor-pointer">
             <td class="py-3.5 pl-4 pr-2 whitespace-nowrap">
               <span class="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black ${p.rank === 1 ? 'bg-gold-500 text-forest-950' : p.rank <= 3 ? 'bg-forest-800 text-white' : 'bg-slatewarm-100 text-slatewarm-800'}">
                 #${p.rank}
               </span>
             </td>
             <td class="py-3.5 px-3">
-              <div class="font-extrabold text-slatewarm-900">${escapeHtml(p.name)}</div>
+              <div class="font-extrabold text-forest-900 underline decoration-forest-300 underline-offset-2">${escapeHtml(p.name)}</div>
               <div class="text-xs text-slatewarm-700">${escapeHtml(p.location)} • <span class="font-semibold text-forest-700">${escapeHtml(p.region)}</span></div>
             </td>
             <td class="py-3.5 px-2.5 text-center font-bold text-slatewarm-900 whitespace-nowrap">$${p.cost}</td>
@@ -3388,6 +3391,13 @@
       } finally {
         submitBtn.disabled = false;
       }
+    });
+
+    document.getElementById('scorecardTableBody').addEventListener('click', (e) => {
+      const row = e.target.closest('tr[data-scorecard-campground]');
+      if (!row) return;
+      const cgName = row.dataset.scorecardCampground;
+      if (cgName) openCampgroundReviews(cgName, true);
     });
 
     document.getElementById('closeCampgroundReviewsBtn').addEventListener('click', closeCampgroundReviews);
