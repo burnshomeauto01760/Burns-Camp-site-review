@@ -609,8 +609,8 @@
       <section class="bg-forest-100/80 border border-forest-200 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="shrink-0">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-forest-800">6-Pillar Composite Formula (1–5 Scale)</span>
-            <p class="text-xs text-slatewarm-700 mt-0.5">Campgrounds without logged site reviews default to <span class="font-bold text-forest-900">3.50</span> for Avg Site Rating</p>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-forest-800">How We Rank Campgrounds (1–5 Scale)</span>
+            <p class="text-xs text-slatewarm-700 mt-0.5">Campgrounds without logged site reviews score <span class="font-bold text-forest-900">0.0</span> for Avg Site Rating</p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs font-semibold">
             <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">⭐ Site Rating <strong class="text-forest-700">25%</strong></span>
@@ -3032,7 +3032,7 @@
           r => typeof r.campground === 'string' && r.campground.toLowerCase() === cg.name.toLowerCase()
         );
 
-        let avgSiteRating = 3.5;
+        let avgSiteRating = 0;
         let hasLoggedReviews = false;
         if (matchingReviews.length > 0) {
           hasLoggedReviews = true;
@@ -3225,7 +3225,7 @@
             <td class="py-3.5 px-2.5 text-center font-bold text-slatewarm-900 whitespace-nowrap" title="${escapeHtml(p.feeNote || `$${p.cost}/night`)}">$${p.cost}</td>
             <td class="py-3.5 px-2.5">
               ${miniBar(p.avgSiteRating, 5, p.hasLoggedReviews ? 'bg-emerald-600' : 'bg-slatewarm-400')}
-              <span class="text-[10px] text-slatewarm-700">${p.hasLoggedReviews ? `${p.reviewCount} review${p.reviewCount > 1 ? 's' : ''}` : 'Default 3.50'}</span>
+              <span class="text-[10px] text-slatewarm-700">${p.hasLoggedReviews ? `${p.reviewCount} review${p.reviewCount > 1 ? 's' : ''}` : 'No reviews (0.0)'}</span>
             </td>
             <td class="py-3.5 px-2.5">${miniBar(p.valueScore, 5, 'bg-gold-500')}</td>
             <td class="py-3.5 px-2.5">${miniBar(p.paddleDogScore, 5, 'bg-forest-600')}</td>
