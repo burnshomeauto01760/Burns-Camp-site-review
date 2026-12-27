@@ -297,12 +297,15 @@
       </div>
 
       <!-- Top Navigation Tabs -->
-      <nav role="tablist" aria-label="Main Sections" class="flex items-end gap-2 pt-1">
-        <button type="button" id="tabBtnReviews" role="tab" aria-selected="true" aria-controls="tabPanelReviews" class="px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm">
+      <nav role="tablist" aria-label="Main Sections" class="flex flex-wrap items-end gap-2 pt-1">
+        <button type="button" id="tabBtnReviews" role="tab" aria-selected="true" aria-controls="tabPanelReviews" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm">
           <span>📝 Site Reviews</span>
         </button>
-        <button type="button" id="tabBtnBreakdown" role="tab" aria-selected="false" aria-controls="tabPanelBreakdown" class="px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
+        <button type="button" id="tabBtnBreakdown" role="tab" aria-selected="false" aria-controls="tabPanelBreakdown" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
           <span>📊 Campground Breakdown</span>
+        </button>
+        <button type="button" id="tabBtnProfile" role="tab" aria-selected="false" aria-controls="tabPanelProfile" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
+          <span>👤 User Profile Coming Soon?</span>
         </button>
       </nav>
     </div>
@@ -845,6 +848,48 @@
       </section>
 
     </div><!-- End Tab 2 -->
+
+    <!-- TAB 3: USER PROFILE COMING SOON? -->
+    <div id="tabPanelProfile" role="tabpanel" aria-labelledby="tabBtnProfile" class="hidden space-y-6">
+      <section class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-7 sm:p-10 text-center max-w-2xl mx-auto space-y-5">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-forest-100 border border-forest-200 text-3xl mx-auto">
+          🏕️
+        </div>
+        <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-gold-100 text-amber-900 border border-gold-400/50 text-xs font-extrabold uppercase tracking-wider">
+            Preview / Under Consideration
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900">User Profile Coming Soon?</h2>
+          <p class="text-sm text-slatewarm-700 leading-relaxed max-w-lg mx-auto">
+            We're thinking about adding camper profiles — including your personal review history, favorite sites, camping stats, and uploaded site photos all in one place.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2">
+          <div class="rounded-2xl bg-slatewarm-50 border border-slatewarm-200 p-3.5">
+            <div class="text-lg">🗂️</div>
+            <div class="text-xs font-extrabold text-slatewarm-900 mt-1">My Reviews</div>
+            <p class="text-[11px] text-slatewarm-700 mt-0.5">Quickly view and manage all campsites you've logged.</p>
+          </div>
+          <div class="rounded-2xl bg-slatewarm-50 border border-slatewarm-200 p-3.5">
+            <div class="text-lg">⭐</div>
+            <div class="text-xs font-extrabold text-slatewarm-900 mt-1">Saved Favorites</div>
+            <p class="text-[11px] text-slatewarm-700 mt-0.5">Bookmark top-pick sites for your next trip.</p>
+          </div>
+          <div class="rounded-2xl bg-slatewarm-50 border border-slatewarm-200 p-3.5">
+            <div class="text-lg">📸</div>
+            <div class="text-xs font-extrabold text-slatewarm-900 mt-1">Photo Gallery</div>
+            <p class="text-[11px] text-slatewarm-700 mt-0.5">Browse all your empty-site &amp; setup photos together.</p>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="button" id="profileSuggestFeatureBtn" class="px-5 py-3 rounded-2xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-bold shadow-sm transition inline-flex items-center gap-2">
+            <span>💡 Suggest What You'd Want Here</span>
+          </button>
+        </div>
+      </section>
+    </div><!-- End Tab 3 -->
 
   </main>
 
@@ -2541,30 +2586,33 @@
       renderLocationBreakdown();
     }
 
-    // Main tab switcher (Site Reviews vs Campground Breakdown)
+    // Main tab switcher (Site Reviews vs Campground Breakdown vs User Profile)
     function switchMainTab(tabName) {
-      const showBreakdown = tabName === 'breakdown';
-      const reviewsPanel = document.getElementById('tabPanelReviews');
-      const breakdownPanel = document.getElementById('tabPanelBreakdown');
-      const reviewsBtn = document.getElementById('tabBtnReviews');
-      const breakdownBtn = document.getElementById('tabBtnBreakdown');
+      const activeTab = (tabName === 'breakdown' || tabName === 'profile') ? tabName : 'reviews';
+      const panels = {
+        reviews: document.getElementById('tabPanelReviews'),
+        breakdown: document.getElementById('tabPanelBreakdown'),
+        profile: document.getElementById('tabPanelProfile')
+      };
+      const buttons = {
+        reviews: document.getElementById('tabBtnReviews'),
+        breakdown: document.getElementById('tabBtnBreakdown'),
+        profile: document.getElementById('tabBtnProfile')
+      };
 
-      if (reviewsPanel) reviewsPanel.classList.toggle('hidden', showBreakdown);
-      if (breakdownPanel) breakdownPanel.classList.toggle('hidden', !showBreakdown);
+      const activeClasses = 'px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm';
+      const inactiveClasses = 'px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white';
 
-      const activeClasses = 'px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm';
-      const inactiveClasses = 'px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white';
+      Object.keys(panels).forEach(key => {
+        const isCurrent = key === activeTab;
+        if (panels[key]) panels[key].classList.toggle('hidden', !isCurrent);
+        if (buttons[key]) {
+          buttons[key].className = isCurrent ? activeClasses : inactiveClasses;
+          buttons[key].setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        }
+      });
 
-      if (reviewsBtn) {
-        reviewsBtn.className = showBreakdown ? inactiveClasses : activeClasses;
-        reviewsBtn.setAttribute('aria-selected', showBreakdown ? 'false' : 'true');
-      }
-      if (breakdownBtn) {
-        breakdownBtn.className = showBreakdown ? activeClasses : inactiveClasses;
-        breakdownBtn.setAttribute('aria-selected', showBreakdown ? 'true' : 'false');
-      }
-
-      if (showBreakdown) {
+      if (activeTab === 'breakdown') {
         renderLocationBreakdown();
       }
     }
@@ -3769,6 +3817,12 @@
     // ==========================================
     document.getElementById('tabBtnReviews').addEventListener('click', () => switchMainTab('reviews'));
     document.getElementById('tabBtnBreakdown').addEventListener('click', () => switchMainTab('breakdown'));
+    document.getElementById('tabBtnProfile').addEventListener('click', () => switchMainTab('profile'));
+    document.getElementById('profileSuggestFeatureBtn').addEventListener('click', () => {
+      const cat = document.getElementById('suggestCategorySelect');
+      if (cat) cat.value = 'Feature Idea';
+      openSuggestModal();
+    });
     document.getElementById('suggestChangeBtn').addEventListener('click', openSuggestModal);
     document.getElementById('closeSuggestModalBtn').addEventListener('click', closeSuggestModal);
     document.getElementById('cancelSuggestModalBtn').addEventListener('click', closeSuggestModal);
