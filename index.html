@@ -206,6 +206,73 @@
     </div>
   </div>
 
+  <!-- Suggested Site Change Modal (Sends directly to burnshomeauto@gmail.com via FormSubmit) -->
+  <div id="suggestChangeModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slatewarm-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slatewarm-900">Suggested Site Change</h3>
+          <p class="text-xs text-slatewarm-700 mt-0.5">Send a suggestion directly to the site owner — no email app needed</p>
+        </div>
+        <button type="button" id="closeSuggestModalBtn" class="p-1.5 rounded-xl text-slatewarm-700 hover:bg-slatewarm-100 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="suggestChangeForm" class="space-y-3.5">
+        <input type="text" id="suggestHoneypot" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="suggestNameInput" class="block text-xs font-bold text-slatewarm-900 mb-1">
+              Your Name <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="suggestNameInput" required maxlength="80" placeholder="e.g., Sarah" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+          <div>
+            <label for="suggestEmailInput" class="block text-xs font-bold text-slatewarm-900 mb-1">
+              Your Email <span class="font-normal text-slatewarm-700">(optional)</span>
+            </label>
+            <input type="email" id="suggestEmailInput" maxlength="120" placeholder="For replies" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+          </div>
+        </div>
+
+        <div>
+          <label for="suggestCategorySelect" class="block text-xs font-bold text-slatewarm-900 mb-1">
+            Type of Suggestion
+          </label>
+          <select id="suggestCategorySelect" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2.5 text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+            <option value="Feature Idea">Feature Idea</option>
+            <option value="New Campground Request">New Campground Request</option>
+            <option value="Rating or Info Update">Rating or Info Update</option>
+            <option value="Bug / Issue">Bug / Issue</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="suggestMessageInput" class="block text-xs font-bold text-slatewarm-900 mb-1">
+            What would you like changed or added? <span class="text-rose-500">*</span>
+          </label>
+          <textarea id="suggestMessageInput" rows="4" required maxlength="2000" placeholder="Describe the campground, feature, or change you'd like to see..." class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+        </div>
+
+        <p id="suggestFormError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelSuggestModalBtn" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slatewarm-700 hover:bg-slatewarm-100 transition">
+            Cancel
+          </button>
+          <button type="submit" id="suggestSubmitBtn" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 disabled:opacity-60 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Send Suggestion
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 text-white shadow-lg">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-9 pb-0">
@@ -232,12 +299,12 @@
             <span id="syncStatusText">Connecting...</span>
           </button>
 
-          <a href="mailto:burnshomeauto@gmail.com?subject=%5BApp%20Suggestion%5D%20Burns%20Camping%20Review%20%E2%80%94%20Suggested%20Site%20Change&amp;body=Hi%2C%0A%0AHere%20is%20my%20suggested%20change%20for%20the%20Burns%20Camping%20Review%20app%3A%0A%0A" title="Email a suggested change for the Burns Camping Review app" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
+          <button type="button" id="suggestChangeBtn" title="Send a suggested change for the Burns Camping Review app" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
             <svg class="w-4 h-4 shrink-0 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8l4-4h10a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
             </svg>
             <span>Suggested Site Change</span>
-          </a>
+          </button>
 
           <!-- Signed-out Email Sign-In Button -->
           <button type="button" id="emailSignInBtn" class="px-4 py-2 rounded-xl bg-white hover:bg-slatewarm-100 text-slatewarm-900 text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
@@ -2991,8 +3058,115 @@
     }
 
     // ==========================================
+    // Suggested Site Change Modal & Auto-Email
+    // ==========================================
+    function openSuggestModal() {
+      const modal = document.getElementById('suggestChangeModal');
+      const nameInput = document.getElementById('suggestNameInput');
+      const emailInput = document.getElementById('suggestEmailInput');
+      const errEl = document.getElementById('suggestFormError');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (currentUser) {
+        if (!nameInput.value.trim()) {
+          nameInput.value = (currentUser.displayName || currentUser.email || '').slice(0, 80);
+        }
+        if (!emailInput.value.trim() && currentUser.email) {
+          emailInput.value = currentUser.email;
+        }
+      }
+      modal.classList.remove('hidden');
+      document.getElementById('suggestMessageInput').focus();
+    }
+
+    function closeSuggestModal() {
+      document.getElementById('suggestChangeModal').classList.add('hidden');
+      const errEl = document.getElementById('suggestFormError');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+    }
+
+    async function handleSuggestSubmit(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('suggestFormError');
+      const submitBtn = document.getElementById('suggestSubmitBtn');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (document.getElementById('suggestHoneypot').value) {
+        closeSuggestModal();
+        return;
+      }
+
+      if (!navigator.onLine) {
+        errEl.textContent = 'You appear to be offline. Please reconnect to the internet to send a site suggestion.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const name = document.getElementById('suggestNameInput').value.trim();
+      const email = document.getElementById('suggestEmailInput').value.trim();
+      const category = document.getElementById('suggestCategorySelect').value;
+      const message = document.getElementById('suggestMessageInput').value.trim();
+
+      if (!name || !message) {
+        errEl.textContent = 'Please enter your name and suggestion.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      try {
+        const payload = {
+          name,
+          category,
+          message,
+          page: window.location.href,
+          _subject: `[App Suggestion] Burns Camping Review — ${category}`,
+          _template: 'table',
+          _captcha: 'false'
+        };
+        if (email) {
+          payload.email = email;
+          payload._replyto = email;
+        }
+
+        const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(SITE_OWNER_EMAIL)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === 'false' || data.success === false) {
+          throw new Error(data.message || 'Could not send suggestion right now. Please try again in a moment.');
+        }
+
+        document.getElementById('suggestMessageInput').value = '';
+        closeSuggestModal();
+        showToast('Suggestion emailed to site owner! Thank you!');
+      } catch (err) {
+        console.error('Suggestion submit error:', err);
+        errEl.textContent = err?.message || 'Failed to send suggestion. Please try again.';
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Suggestion';
+      }
+    }
+
+    // ==========================================
     // Event Wiring & Form Submission
     // ==========================================
+    document.getElementById('suggestChangeBtn').addEventListener('click', openSuggestModal);
+    document.getElementById('closeSuggestModalBtn').addEventListener('click', closeSuggestModal);
+    document.getElementById('cancelSuggestModalBtn').addEventListener('click', closeSuggestModal);
+    document.getElementById('suggestChangeForm').addEventListener('submit', handleSuggestSubmit);
     document.getElementById('tabBtnReviews').addEventListener('click', () => switchMainTab('reviews'));
     document.getElementById('tabBtnBreakdown').addEventListener('click', () => switchMainTab('breakdown'));
     document.getElementById('syncStatusPill').addEventListener('click', openCloudSetupModal);
