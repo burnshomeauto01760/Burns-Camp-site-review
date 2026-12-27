@@ -325,14 +325,24 @@
           </div>
         </div>
       </div>
+
+      <!-- Top Navigation Tabs -->
+      <nav role="tablist" aria-label="Main Sections" class="flex items-end gap-2 pt-1">
+        <button type="button" id="tabBtnReviews" role="tab" aria-selected="true" aria-controls="tabPanelReviews" class="px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm">
+          <span>📝 Site Reviews</span>
+        </button>
+        <button type="button" id="tabBtnBreakdown" role="tab" aria-selected="false" aria-controls="tabPanelBreakdown" class="px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white">
+          <span>📊 Campground Breakdown</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Content (Single Unified Page) -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-10">
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full">
 
-    <!-- SECTION 1: REVIEW FORM & LIVE PREVIEW -->
-    <div id="tabPanelReviews" class="space-y-8">
+    <!-- TAB 1: MAIN PAGE (REVIEW FORM & CAMPGROUND REVIEWS) -->
+    <div id="tabPanelReviews" role="tabpanel" aria-labelledby="tabBtnReviews" class="space-y-8">
 
       <!-- Site Owner Email Verification Banner (Only visible for unverified burnshomeauto@gmail.com) -->
       <div id="ownerVerifyBanner" class="hidden rounded-2xl bg-gold-50 border border-gold-400/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
@@ -350,11 +360,9 @@
         </div>
       </div>
 
-      <!-- Review Form + Live Score Preview Grid -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-
-        <!-- Left Column: Interactive Form (7 cols on lg) -->
-        <form id="reviewForm" class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-6">
+      <!-- Review Form -->
+      <section>
+        <form id="reviewForm" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-6">
           <div class="flex items-center justify-between border-b border-slatewarm-100 pb-4 gap-3">
             <div>
               <h2 id="formHeading" class="text-lg sm:text-xl font-bold text-slatewarm-900">New Site Evaluation</h2>
@@ -559,90 +567,19 @@
             </button>
           </div>
         </form>
-
-        <!-- Right Column: Live Score Preview Card (5 cols on lg) -->
-        <aside class="lg:col-span-5 lg:sticky lg:top-6 space-y-5">
-          <div class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 overflow-hidden">
-            <div class="bg-forest-800 px-6 py-4 flex items-center justify-between text-white">
-              <span class="text-xs font-bold uppercase tracking-wider text-forest-200">Live Score Preview</span>
-              <span id="previewTierBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400 text-forest-950">Top Pick</span>
-            </div>
-
-            <div class="p-6 space-y-6">
-              <!-- Big Score Readout -->
-              <div class="flex items-center justify-between gap-4">
-                <div>
-                  <p id="previewCampgroundName" class="text-lg font-extrabold text-slatewarm-900 leading-snug">Lake Dennison</p>
-                  <p id="previewSiteLabel" class="text-sm font-medium text-slatewarm-700 mt-0.5">Site # —</p>
-                </div>
-                <div class="text-right shrink-0 bg-forest-50 border border-forest-200 px-4 py-3 rounded-2xl">
-                  <div id="previewOverallScore" class="text-3xl font-black text-forest-800 leading-none">4.33</div>
-                  <div class="text-[11px] font-semibold text-forest-600 mt-1">out of 5.00</div>
-                </div>
-              </div>
-
-              <!-- Formula Breakdown Bars -->
-              <div class="space-y-3.5 pt-2 border-t border-slatewarm-100">
-                <div>
-                  <div class="flex justify-between text-xs font-semibold mb-1">
-                    <span class="text-slatewarm-700">Phone Signal</span>
-                    <span id="barPhoneText" class="text-slatewarm-900">4.0 / 5</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
-                    <div id="barPhoneFill" class="h-full bg-forest-600 rounded-full transition-all duration-300" style="width: 80%"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-xs font-semibold mb-1">
-                    <span class="text-slatewarm-700">Site Privacy</span>
-                    <span id="barPrivacyText" class="text-slatewarm-900">4.0 / 5</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
-                    <div id="barPrivacyFill" class="h-full bg-forest-600 rounded-full transition-all duration-300" style="width: 80%"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-xs font-semibold mb-1">
-                    <span class="text-slatewarm-700">Bathroom Walk Score <span class="text-[11px] font-normal text-slatewarm-700">(1 = Very Good → 5 pts, 5 = Very Bad → 1 pt)</span></span>
-                    <span id="barBathroomText" class="text-slatewarm-900">5.0 / 5</span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
-                    <div id="barBathroomFill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Selected Tags Preview -->
-              <div id="previewTagsContainer" class="flex flex-wrap gap-1.5 pt-1"></div>
-
-              <!-- Formula Explainer Box -->
-              <div class="bg-slatewarm-50 rounded-2xl p-3.5 border border-slatewarm-200/70 text-xs text-slatewarm-700 space-y-1">
-                <p class="font-bold text-slatewarm-900">How Overall Score Works:</p>
-                <p>Averages <span class="font-semibold">Phone Signal</span>, <span class="font-semibold">Privacy</span>, and <span class="font-semibold">Bathroom Distance</span> (reversed scale based on walking time to the bathroom: <span class="font-semibold">1 = Very Good [5 pts]</span> down to <span class="font-semibold">5 = Very Bad [1 pt]</span>). Tiers: <span class="text-emerald-700 font-bold">Top Pick (≥4.0)</span>, <span class="text-amber-700 font-bold">Solid (≥3.0)</span>, <span class="text-rose-700 font-bold">Fair (&lt;3.0)</span>.</p>
-              </div>
-            </div>
-          </div>
-        </aside>
       </section>
 
-    </div><!-- End Section 1: Review Form -->
-
-    <!-- SECTION 2: CAMPGROUND BREAKDOWN TABS & REVIEWS -->
-    <div id="tabPanelBreakdown" class="space-y-8">
-
-      <!-- Campground Breakdown Tabs & Selected Reviews Drawer -->
+      <!-- Campground Review Links & Selected Reviews Drawer -->
       <section id="campgroundLinksSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5 scroll-mt-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slatewarm-100 pb-4">
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Breakdown &amp; Reviews</h2>
+              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Reviews</h2>
               <span id="logTotalBadge" class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-extrabold">0 Sites</span>
               <span id="campgroundLinksCount" class="px-2.5 py-0.5 rounded-full bg-slatewarm-100 text-slatewarm-700 text-xs font-bold">10 Campgrounds</span>
             </div>
             <p class="text-xs sm:text-sm text-slatewarm-700 mt-1">
-              Click any campground tab below to view its site reviews underneath • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
+              Click any campground below to view its site reviews underneath • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
             </p>
           </div>
 
@@ -701,6 +638,11 @@
           </div>
         </div>
       </section>
+
+    </div><!-- End Tab 1: Main Page -->
+
+    <!-- TAB 2: CAMPGROUND BREAKDOWN -->
+    <div id="tabPanelBreakdown" role="tabpanel" aria-labelledby="tabBtnBreakdown" class="hidden space-y-8">
 
       <!-- Executive KPI Summary Banner (5 Cards) -->
       <section aria-label="Executive KPI Summary">
@@ -2083,9 +2025,32 @@
       setTimeout(() => window.location.reload(), 500);
     }
 
-    // Single-page layout helper (keeps all breakdown views synced)
-    function switchMainTab() {
-      renderLocationBreakdown();
+    // Main tab switcher (Site Reviews vs Campground Breakdown)
+    function switchMainTab(tabName) {
+      const showBreakdown = tabName === 'breakdown';
+      const reviewsPanel = document.getElementById('tabPanelReviews');
+      const breakdownPanel = document.getElementById('tabPanelBreakdown');
+      const reviewsBtn = document.getElementById('tabBtnReviews');
+      const breakdownBtn = document.getElementById('tabBtnBreakdown');
+
+      if (reviewsPanel) reviewsPanel.classList.toggle('hidden', showBreakdown);
+      if (breakdownPanel) breakdownPanel.classList.toggle('hidden', !showBreakdown);
+
+      const activeClasses = 'px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-slatewarm-100 text-forest-900 shadow-sm';
+      const inactiveClasses = 'px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-900/45 text-forest-100 hover:bg-forest-900/70 hover:text-white';
+
+      if (reviewsBtn) {
+        reviewsBtn.className = showBreakdown ? inactiveClasses : activeClasses;
+        reviewsBtn.setAttribute('aria-selected', showBreakdown ? 'false' : 'true');
+      }
+      if (breakdownBtn) {
+        breakdownBtn.className = showBreakdown ? activeClasses : inactiveClasses;
+        breakdownBtn.setAttribute('aria-selected', showBreakdown ? 'true' : 'false');
+      }
+
+      if (showBreakdown) {
+        renderLocationBreakdown();
+      }
     }
 
     // ==========================================
@@ -2196,12 +2161,15 @@
     }
 
     function updateLivePreview() {
+      const previewNameEl = document.getElementById('previewCampgroundName');
+      if (!previewNameEl) return;
+
       const selectVal = document.getElementById('campgroundSelect').value;
       const customVal = document.getElementById('customCampgroundInput').value.trim();
       const cgName = selectVal === '__OTHER__' ? (customVal || 'New Campground') : selectVal;
       const siteNum = document.getElementById('siteNumberInput').value.trim();
 
-      document.getElementById('previewCampgroundName').textContent = cgName;
+      previewNameEl.textContent = cgName;
       document.getElementById('previewSiteLabel').textContent = siteNum ? `Site # ${siteNum}` : 'Site # —';
 
       const { proximity, overall, tier } = calculateScoreMetrics(currentPhone, currentPrivacy, currentBathroom);
@@ -2404,14 +2372,14 @@
       const match = getOrderedCampgroundsWithMeta().find(cg => cg.slug === hash);
       if (match) {
         selectedCampgroundName = match.name;
-        switchMainTab('breakdown');
+        switchMainTab('reviews');
       }
     }
 
     function openCampgroundReviews(campgroundName, shouldScroll = true) {
       selectedCampgroundName = campgroundName;
       document.getElementById('filterTier').value = 'ALL';
-      switchMainTab('breakdown');
+      switchMainTab('reviews');
       renderCampgroundQuickLinks();
       renderReviewsList();
       const slug = slugifyCampground(campgroundName);
@@ -3187,6 +3155,8 @@
     // ==========================================
     // Event Wiring & Form Submission
     // ==========================================
+    document.getElementById('tabBtnReviews').addEventListener('click', () => switchMainTab('reviews'));
+    document.getElementById('tabBtnBreakdown').addEventListener('click', () => switchMainTab('breakdown'));
     document.getElementById('suggestChangeBtn').addEventListener('click', openSuggestModal);
     document.getElementById('closeSuggestModalBtn').addEventListener('click', closeSuggestModal);
     document.getElementById('cancelSuggestModalBtn').addEventListener('click', closeSuggestModal);
