@@ -431,7 +431,7 @@
             </div>
           </div>
 
-          <!-- Coffee Travel Time & Notes -->
+          <!-- Coffee Travel Time, Local Hot Spots & Site Notes -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label for="coffeeMinutesInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
@@ -440,10 +440,16 @@
               <input type="number" id="coffeeMinutesInput" min="0" max="300" step="1" placeholder="e.g., 5" class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-3 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
             </div>
             <div class="sm:col-span-2">
-              <label for="notesInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
-                Local Hot Spots &amp; Site Notes
+              <label for="localHotSpotsInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+                📍 Local Hot Spots
               </label>
-              <textarea id="notesInput" rows="2" maxlength="1000" placeholder="Bagel spots, pond access, sun exposure, level ground, road noise..." class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+              <textarea id="localHotSpotsInput" rows="2" maxlength="1000" placeholder="Bagel spots, coffee shops, ice cream, beaches, nearby attractions..." class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
+            </div>
+            <div class="sm:col-span-3">
+              <label for="notesInput" class="block text-sm font-semibold text-slatewarm-900 mb-1.5">
+                📝 Site Notes
+              </label>
+              <textarea id="notesInput" rows="2" maxlength="1000" placeholder="Pond access, sun exposure, level ground, road noise, privacy details..." class="w-full rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3.5 py-2.5 text-sm text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600"></textarea>
             </div>
           </div>
 
@@ -821,8 +827,10 @@
         paddleLaunch: true,
         waterClose: true,
         shadeLevel: true,
+        waterfront: false,
         coffeeMinutes: 5,
-        notes: 'Top pick site; very private with quick walk to bathrooms and 5-min coffee run.'
+        localHotSpots: '5-min coffee run, Lickity Splits, and Go-Carts nearby.',
+        notes: 'Top pick site; very private with quick walk to bathrooms.'
       },
       {
         id: 'init-2',
@@ -836,8 +844,10 @@
         paddleLaunch: true,
         waterClose: true,
         shadeLevel: true,
+        waterfront: false,
         coffeeMinutes: 10,
-        notes: 'Strong video signal; close to Jabra Bagel and Chocolate Sparrow.'
+        localHotSpots: 'Close to Jabra Bagel and Chocolate Sparrow.',
+        notes: 'Strong video signal; secluded feel and very close to bathrooms.'
       },
       {
         id: 'init-3',
@@ -851,7 +861,9 @@
         paddleLaunch: true,
         waterClose: true,
         shadeLevel: false,
+        waterfront: false,
         coffeeMinutes: 5,
+        localHotSpots: '5-min coffee run nearby.',
         notes: 'Very close to bathrooms; easy kayak launch access.'
       },
       {
@@ -866,8 +878,10 @@
         paddleLaunch: true,
         waterClose: false,
         shadeLevel: true,
+        waterfront: false,
         coffeeMinutes: null,
-        notes: 'Solid wooded site; near Heavenly Donuts and McKinnon’s.'
+        localHotSpots: 'Near Heavenly Donuts and McKinnon’s.',
+        notes: 'Solid wooded site.'
       },
       {
         id: 'init-5',
@@ -881,8 +895,10 @@
         paddleLaunch: true,
         waterClose: false,
         shadeLevel: false,
+        waterfront: false,
         coffeeMinutes: 15,
-        notes: 'Private Brewster campground; great cell signal and camp store.'
+        localHotSpots: 'On-site camp store and Brewster / Cape Cod attractions nearby.',
+        notes: 'Private Brewster campground; great cell signal.'
       },
       {
         id: 'init-6',
@@ -896,8 +912,10 @@
         paddleLaunch: true,
         waterClose: true,
         shadeLevel: true,
+        waterfront: false,
         coffeeMinutes: 20,
-        notes: 'Low cell reception (next to none); great pond biking and Water Wizz nearby.'
+        localHotSpots: 'Plymouth and Water Wizz nearby.',
+        notes: 'Low cell reception (next to none); great pond biking.'
       }
     ];
 
@@ -1384,6 +1402,7 @@
         shadeLevel: Boolean(fields.shadeLevel),
         waterfront: Boolean(fields.waterfront),
         coffeeMinutes: Number.isNaN(coffeeVal) ? null : coffeeVal,
+        localHotSpots: String(fields.localHotSpots || '').trim().slice(0, 1000),
         notes: String(fields.notes || '').trim().slice(0, 1000),
         createdAt: Math.trunc(Number(createdAt)),
         updatedAt: Math.trunc(Number(updatedAt))
@@ -1844,6 +1863,7 @@
       document.getElementById('tagWaterfront').checked = Boolean(target.waterfront);
       document.getElementById('coffeeMinutesInput').value =
         target.coffeeMinutes !== null && target.coffeeMinutes !== undefined ? target.coffeeMinutes : '';
+      document.getElementById('localHotSpotsInput').value = target.localHotSpots || '';
       document.getElementById('notesInput').value = target.notes || '';
 
       document.getElementById('formHeading').textContent = 'Edit Site Evaluation';
@@ -2126,7 +2146,19 @@
               </div>
             </div>
 
-            ${r.notes ? `<p class="text-xs text-slatewarm-800 mt-3 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-slatewarm-200/60">${escapeHtml(r.notes)}</p>` : ''}
+            ${r.localHotSpots ? `
+              <div class="mt-3 bg-gold-50/70 rounded-xl p-2.5 border border-gold-400/30">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-900 mb-0.5">📍 Local Hot Spots</span>
+                <p class="text-xs text-slatewarm-800 leading-relaxed">${escapeHtml(r.localHotSpots)}</p>
+              </div>
+            ` : ''}
+
+            ${r.notes ? `
+              <div class="mt-2.5 bg-white/80 rounded-xl p-2.5 border border-slatewarm-200/60">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-forest-800 mb-0.5">📝 Site Notes</span>
+                <p class="text-xs text-slatewarm-800 leading-relaxed">${escapeHtml(r.notes)}</p>
+              </div>
+            ` : ''}
           </div>
 
           ${badges.length > 0 ? `
@@ -2542,7 +2574,8 @@
         'Shade & Level',
         'Waterfront',
         'Coffee Travel (min)',
-        'Notes'
+        'Local Hot Spots',
+        'Site Notes'
       ];
 
       const csvEscape = (val) => {
@@ -2576,6 +2609,7 @@
           r.shadeLevel ? 'Yes' : 'No',
           r.waterfront ? 'Yes' : 'No',
           r.coffeeMinutes ?? '',
+          r.localHotSpots || '',
           r.notes || ''
         ].map(csvEscape).join(',');
       });
@@ -2703,6 +2737,7 @@
         shadeLevel: document.getElementById('tagShadeLevel').checked,
         waterfront: document.getElementById('tagWaterfront').checked,
         coffeeMinutes: coffeeRaw !== '' ? Number(coffeeRaw) : null,
+        localHotSpots: document.getElementById('localHotSpotsInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim()
       };
 
@@ -2715,6 +2750,7 @@
         await saveReviewRecord(targetId, fields, isEdit);
         cancelEditMode();
         document.getElementById('siteNumberInput').value = '';
+        document.getElementById('localHotSpotsInput').value = '';
         document.getElementById('notesInput').value = '';
         updateLivePreview();
         openCampgroundReviews(campgroundName, true);
