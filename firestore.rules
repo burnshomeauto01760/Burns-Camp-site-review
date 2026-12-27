@@ -1,0 +1,179 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure:
+//
+// Collection: /artifacts/burns-camping/public/data/campsite_reviews
+// Document ID: {reviewId} (client-generated or Firestore auto-ID)
+// Access: Public read (get and list); signed-in non-anonymous owner write/delete
+// Fields (ALL 16 fields required; no additional fields permitted):
+//   - ownerUid: string (required, 1..128 chars, must equal request.auth.uid, IMMUTABLE)
+//   - authorName: string (required, 1..80 chars) - public display name of reviewer
+//   - campground: string (required, 1..120 chars) - campground name
+//   - siteNumber: string (required, 1..60 chars) - campsite number or label
+//   - dateVisited: string (required, 0..20 chars) - visit date string (e.g., YYYY-MM-DD or empty)
+//   - phoneSignal: int (required, 0..5) - cell signal rating
+//   - privacy: int (required, 1..5) - site privacy rating
+//   - bathroomDistance: int (required, 1..5) - bathroom proximity rating
+//   - dogFriendly: bool (required) - whether site is dog friendly
+//   - paddleLaunch: bool (required) - whether paddle launch is accessible
+//   - waterClose: bool (required) - whether water access is close
+//   - shadeLevel: bool (required) - whether site has good shade
+//   - coffeeMinutes: int | null (required key; null OR int 0..300) - minutes to coffee
+//   - notes: string (required, 0..1000 chars) - free-text campsite review notes
+//   - createdAt: int (required, > 0, IMMUTABLE) - creation timestamp in epoch ms
+//   - updatedAt: int (required, > 0) - last update timestamp in epoch ms
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from any authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the user is signed in with a non-anonymous Firebase Auth provider
+    function isSignedInNonAnonymous() {
+      return isAuthenticated() &&
+             'firebase' in request.auth.token &&
+             'sign_in_provider' in request.auth.token.firebase &&
+             request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Check if the authenticated non-anonymous user owns the existing document
+    function isDocOwner() {
+      return isSignedInNonAnonymous() &&
+             resource != null &&
+             'ownerUid' in resource.data &&
+             resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Verify ownerUid matches the authenticated user on create
+    function uidUnchanged() {
+      return 'ownerUid' in request.resource.data &&
+             request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Ensure ownerUid is not modified on update
+    function uidNotModified() {
+      return 'ownerUid' in resource.data &&
+             'ownerUid' in request.resource.data &&
+             request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and inclusive length bounds
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+             value.size() >= minLen &&
+             value.size() <= maxLen;
+    }
+
+    // Validate integer type and inclusive range bounds
+    function validIntRange(value, minVal, maxVal) {
+      return value is int &&
+             value >= minVal &&
+             value <= maxVal;
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidCampsiteReview(data) {
+      let allowedFields = [
+        'ownerUid',
+        'authorName',
+        'campground',
+        'siteNumber',
+        'dateVisited',
+        'phoneSignal',
+        'privacy',
+        'bathroomDistance',
+        'dogFriendly',
+        'paddleLaunch',
+        'waterClose',
+        'shadeLevel',
+        'coffeeMinutes',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ];
+
+      return hasRequiredFields(allowedFields) &&
+             hasOnlyAllowedFields(allowedFields) &&
+             validStringLength(data.ownerUid, 1, 128) &&
+             data.ownerUid == request.auth.uid &&
+             validStringLength(data.authorName, 1, 80) &&
+             validStringLength(data.campground, 1, 120) &&
+             validStringLength(data.siteNumber, 1, 60) &&
+             validStringLength(data.dateVisited, 0, 20) &&
+             validIntRange(data.phoneSignal, 0, 5) &&
+             validIntRange(data.privacy, 1, 5) &&
+             validIntRange(data.bathroomDistance, 1, 5) &&
+             data.dogFriendly is bool &&
+             data.paddleLaunch is bool &&
+             data.waterClose is bool &&
+             data.shadeLevel is bool &&
+             (data.coffeeMinutes == null || validIntRange(data.coffeeMinutes, 0, 300)) &&
+             validStringLength(data.notes, 0, 1000) &&
+             data.createdAt is int && data.createdAt > 0 &&
+             data.updatedAt is int && data.updatedAt > 0;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Locked to literal 'burns-camping' app namespace (no wildcard appId).
+    // Intentionally public read (no PII stored) so anyone with the link can
+    // view and subscribe to campsite reviews in real time via onSnapshot.
+    match /artifacts/burns-camping/public/data/campsite_reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if isSignedInNonAnonymous() &&
+                       uidUnchanged() &&
+                       isValidCampsiteReview(request.resource.data);
+
+      allow update: if isDocOwner() &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['ownerUid', 'createdAt']) &&
+                       'createdAt' in resource.data &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       isValidCampsiteReview(request.resource.data);
+
+      allow delete: if isDocOwner();
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
