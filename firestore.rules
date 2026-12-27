@@ -9,12 +9,13 @@ rules_version = '2';
 // Collection: /artifacts/burns-camping/public/data/campsite_reviews
 // Document ID: {reviewId} (client-generated or Firestore auto-ID)
 // Access: Public read; signed-in non-anonymous users can create & edit their own reviews; only verified site owner (burnshomeauto@gmail.com) can delete reviews
-// Fields (ALL 18 fields required; no additional fields permitted):
+// Fields (ALL 19 fields required; no additional fields permitted):
 //   - ownerUid: string (required, 1..128 chars, must equal request.auth.uid, IMMUTABLE)
 //   - authorName: string (required, 1..80 chars) - public display name of reviewer
 //   - campground: string (required, 1..120 chars) - campground name
 //   - siteNumber: string (required, 1..60 chars) - campsite number or label
 //   - dateVisited: string (required, 0..20 chars) - visit date string (e.g., YYYY-MM-DD or empty)
+//   - siteVibe: string (required, 'Family Friendly' | 'Fun for Friends') - mutually exclusive site vibe
 //   - phoneSignal: int (required, 0..5) - cell signal rating
 //   - privacy: int (required, 1..5) - site privacy rating
 //   - bathroomDistance: int (required, 1..5) - bathroom proximity rating
@@ -121,6 +122,7 @@ service cloud.firestore {
         'campground',
         'siteNumber',
         'dateVisited',
+        'siteVibe',
         'phoneSignal',
         'privacy',
         'bathroomDistance',
@@ -144,6 +146,8 @@ service cloud.firestore {
              validStringLength(data.campground, 1, 120) &&
              validStringLength(data.siteNumber, 1, 60) &&
              validStringLength(data.dateVisited, 0, 20) &&
+             data.siteVibe is string &&
+             data.siteVibe in ['Family Friendly', 'Fun for Friends'] &&
              validIntRange(data.phoneSignal, 0, 5) &&
              validIntRange(data.privacy, 1, 5) &&
              validIntRange(data.bathroomDistance, 1, 5) &&
