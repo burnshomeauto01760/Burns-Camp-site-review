@@ -241,13 +241,6 @@
               Sign out
             </button>
           </div>
-
-          <button type="button" id="headerExportBtn" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-forest-950 text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
-            </svg>
-            <span>Export CSV</span>
-          </button>
         </div>
       </div>
 
@@ -546,11 +539,11 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" id="logExportBtn" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <button type="button" id="logExportBtn" title="Download a CSV spreadsheet copy for offline usage" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
               </svg>
-              <span>Export CSV</span>
+              <span>Export CSV <span class="font-normal text-forest-100">(Offline usage)</span></span>
             </button>
             <button type="button" id="seedDefaultsBtn" class="px-3 py-2 rounded-xl border border-slatewarm-300 hover:bg-slatewarm-100 text-slatewarm-700 text-xs font-semibold transition" title="Add the 6 starter spreadsheet site reviews under your account">
               Seed Starter 6
@@ -2645,7 +2638,6 @@
     document.getElementById('emailAuthForm').addEventListener('submit', handleEmailAuthSubmit);
     document.getElementById('forgotPasswordBtn').addEventListener('click', handleForgotPassword);
     document.getElementById('signOutBtn').addEventListener('click', handleSignOut);
-    document.getElementById('headerExportBtn').addEventListener('click', exportToCSV);
     document.getElementById('logExportBtn').addEventListener('click', exportToCSV);
 
     document.getElementById('cancelEditBtn').addEventListener('click', () => {
