@@ -628,6 +628,9 @@
             </div>
           </div>
 
+          <!-- Official Campground Quick Info (Populated from verified CAMPGROUND_DATA) -->
+          <div id="selectedCampgroundInfoCard" class="hidden rounded-2xl bg-forest-50/80 border border-forest-200 p-4 space-y-2.5"></div>
+
           <!-- Selected Campground Reviews Grid -->
           <div id="reviewsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
@@ -682,7 +685,10 @@
       <section class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slatewarm-100 pb-5">
           <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Location &amp; Amenity Scorecard</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Location &amp; Amenity Scorecard</h2>
+              <span id="campgroundInfoVerifiedBadge" class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 border border-forest-200 text-[11px] font-bold">Park Info Verified</span>
+            </div>
             <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Filter by New England region or sort by rank, nightly rate, cell signal, or site reviews</p>
           </div>
 
@@ -844,18 +850,239 @@
       measurementId: "G-VH75MT8DQQ"
     };
 
-    // Master Campground Reference Dataset
+    // Master Campground Reference Dataset (Refreshed from official park sources)
+    const CAMPGROUND_INFO_LAST_UPDATED = '2026-12-27';
     const CAMPGROUND_DATA = [
-      { name: 'Shawme-Crowell', location: 'Sandwich, MA', region: 'Cape Cod', cost: 17, signal: 4, coffee: 10, water: false, store: true, bathrooms: 2, recycling: false, dogs: true, paddle: false, profile: 'Beach & Town Basecamp' },
-      { name: 'Myles Standish', location: 'Carver, MA', region: 'South Shore / SE MA', cost: 17, signal: 1, coffee: 20, water: true, store: false, bathrooms: 2, recycling: false, dogs: true, paddle: true, profile: 'Quiet Woods & Pond Biking' },
-      { name: 'Lake Dennison', location: 'Winchendon, MA', region: 'Central MA', cost: 17, signal: 3, coffee: 5, water: true, store: false, bathrooms: 2, recycling: false, dogs: true, paddle: true, profile: 'Top All-Around Value & Lake' },
-      { name: 'Nickerson', location: 'Brewster, MA', region: 'Cape Cod', cost: 22, signal: 3, coffee: 10, water: true, store: true, bathrooms: 3, recycling: true, dogs: true, paddle: true, profile: 'Family Favorite & Ponds' },
-      { name: 'Sweetwater Forest', location: 'Brewster, MA', region: 'Cape Cod', cost: 50, signal: 5, coffee: 15, water: false, store: true, bathrooms: 3, recycling: false, dogs: true, paddle: true, profile: 'Full-Service Private Resort' },
-      { name: 'Wompatuck', location: 'Hingham, MA', region: 'South Shore / SE MA', cost: 17, signal: 5, coffee: null, water: true, store: false, bathrooms: 2, recycling: false, dogs: true, paddle: false, profile: 'High-Signal Paved Trails' },
-      { name: 'Crawford Notch (Dry River)', location: "Hart's Location, NH", region: 'White Mountains, NH', cost: 35, signal: 0, coffee: 10, water: false, store: true, bathrooms: null, recycling: false, dogs: true, paddle: false, profile: 'Off-Grid Mountain Hiking' },
-      { name: 'Harold Parker', location: 'North Andover, MA', region: 'North Shore / Merrimack', cost: 17, signal: null, coffee: null, water: false, store: false, bathrooms: 3, recycling: false, dogs: true, paddle: true, profile: 'Quick Weekend Woods Escape' },
-      { name: 'Greenfield State Park', location: 'Greenfield, NH', region: 'Monadnock Region, NH', cost: 35, signal: null, coffee: null, water: false, store: true, bathrooms: null, recycling: false, dogs: true, paddle: true, profile: 'Scenic Lake Paddling' },
-      { name: 'Mohawk Trail State Forest', location: 'Charlemont, MA', region: 'Berkshires / Western MA', cost: 17, signal: 1, coffee: null, water: false, store: false, bathrooms: null, recycling: false, dogs: true, paddle: false, profile: 'River & Mountain Solitude' }
+      {
+        name: 'Shawme-Crowell',
+        location: 'Sandwich, MA',
+        region: 'Cape Cod',
+        cost: 17,
+        feeNote: '$17 MA res / $54 non-res (+$4.50 booking fee)',
+        season: 'Early May – Mid/Late Nov (Thu–Sat late season)',
+        sites: '~285 wooded sites + yurts',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Flush toilets, hot showers, playground, nature center, 15+ mi trails. Advance ReserveAmerica booking required.',
+        officialUrl: 'https://www.mass.gov/location-details/shawme-crowell-state-forest',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: 4,
+        coffee: 10,
+        water: true,
+        store: true,
+        bathrooms: 2,
+        recycling: false,
+        dogs: true,
+        paddle: false,
+        profile: 'Beach & Town Basecamp'
+      },
+      {
+        name: 'Myles Standish',
+        location: 'Carver, MA',
+        region: 'South Shore / SE MA',
+        cost: 17,
+        feeNote: '$17 MA res / $54 non-res (+$4.50 booking fee)',
+        season: 'Early May – Mid-Oct (Columbus Day)',
+        sites: '~400 forest & kettle-pond sites + yurts',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Flush toilets & hot showers in loops, College Pond beach, boat ramps, paved bike & hiking trails.',
+        officialUrl: 'https://www.mass.gov/location-details/myles-standish-state-forest',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: 1,
+        coffee: 20,
+        water: true,
+        store: false,
+        bathrooms: 2,
+        recycling: false,
+        dogs: true,
+        paddle: true,
+        profile: 'Quiet Woods & Pond Biking'
+      },
+      {
+        name: 'Lake Dennison',
+        location: 'Winchendon, MA',
+        region: 'Central MA',
+        cost: 17,
+        feeNote: '$17 MA res / $54 non-res (+$4.50 booking fee)',
+        season: 'Mid-May – Mid-Oct (Columbus Day)',
+        sites: '~147–150 wooded & lakeside sites',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Flush toilets, hot showers, car-top boat launch (non-motorized/electric), swimming beach (no dogs on beach).',
+        officialUrl: 'https://www.mass.gov/location-details/lake-dennison-recreation-area',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: 3,
+        coffee: 5,
+        water: true,
+        store: false,
+        bathrooms: 2,
+        recycling: false,
+        dogs: true,
+        paddle: true,
+        profile: 'Top All-Around Value & Lake'
+      },
+      {
+        name: 'Nickerson',
+        location: 'Brewster, MA',
+        region: 'Cape Cod',
+        cost: 22,
+        feeNote: '$22 MA res / $70 non-res (Coastal rate)',
+        season: 'Early/Mid-Spring – Mid-Oct (Columbus Day)',
+        sites: '400+ wooded sites + yurts (~$45)',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Flush toilets & hot showers, 8 freshwater kettle ponds, playground, direct Cape Cod Rail Trail access.',
+        officialUrl: 'https://www.mass.gov/location-details/nickerson-state-park',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: 3,
+        coffee: 10,
+        water: true,
+        store: true,
+        bathrooms: 3,
+        recycling: true,
+        dogs: true,
+        paddle: true,
+        profile: 'Family Favorite & Ponds'
+      },
+      {
+        name: 'Sweetwater Forest',
+        location: 'Brewster, MA',
+        region: 'Cape Cod',
+        cost: 50,
+        feeNote: 'Private park (family of 4 base; primitive tent from ~$30+; call 508-896-3773)',
+        season: 'Apr 1 – Oct 31 (Peak Jun 15 – Sep 10)',
+        sites: '~250 wooded sites + separate tent area',
+        hookups: 'Primitive tent, W/E & full hookup options',
+        amenitiesSummary: 'Upgraded comfort stations w/ hot showers, free Wi-Fi, camp store, mini golf, Snow’s Pond paddling, on-site AC dog kennel (per-dog fee).',
+        officialUrl: 'https://www.sweetwaterforest.com/',
+        reserveUrl: 'https://www.sweetwaterforest.com/',
+        parkAlert: '',
+        signal: 5,
+        coffee: 15,
+        water: true,
+        store: true,
+        bathrooms: 3,
+        recycling: false,
+        dogs: true,
+        paddle: true,
+        profile: 'Full-Service Private Resort'
+      },
+      {
+        name: 'Wompatuck',
+        location: 'Hingham, MA',
+        region: 'South Shore / SE MA',
+        cost: 17,
+        feeNote: '$17 MA res / $54 non-res (+$6 electric)',
+        season: 'Early May – Mid-Oct (Columbus Day)',
+        sites: '~250–260 wooded sites',
+        hookups: '~125 electric sites + RV dump station',
+        amenitiesSummary: 'Flush toilets, hot showers, Mt. Blue Spring fresh drinking water, 12 mi paved bike paths, car-top boat launch (no swimming in reservoir).',
+        officialUrl: 'https://www.mass.gov/location-details/wompatuck-state-park',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: 5,
+        coffee: null,
+        water: true,
+        store: false,
+        bathrooms: 2,
+        recycling: false,
+        dogs: true,
+        paddle: false,
+        profile: 'High-Signal Paved Trails'
+      },
+      {
+        name: 'Crawford Notch (Dry River)',
+        location: "Hart's Location, NH",
+        region: 'White Mountains, NH',
+        cost: 35,
+        feeNote: '$35 standard / $29 primitive (+$7 NH booking fee)',
+        season: 'Memorial Day – Columbus Day (primitive walk-in late Oct)',
+        sites: '35–36 wooded tent/trailer sites',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Flush toilets, hot showers, drinking water (water shuts off mid-Oct), firewood sales, supplies nearby at Willey House.',
+        officialUrl: 'https://www.nhstateparks.org/activities/camping/',
+        reserveUrl: 'https://www.nhstateparks.org/activities/camping/',
+        parkAlert: '',
+        signal: 0,
+        coffee: 10,
+        water: true,
+        store: true,
+        bathrooms: 2,
+        recycling: false,
+        dogs: true,
+        paddle: false,
+        profile: 'Off-Grid Mountain Hiking'
+      },
+      {
+        name: 'Harold Parker',
+        location: 'North Andover, MA',
+        region: 'North Shore / Merrimack',
+        cost: 17,
+        feeNote: '$17 MA res / $54 non-res (+$4.50 booking fee)',
+        season: 'Early May – Mid-Oct (Columbus Day)',
+        sites: '89–93 wooded sites (Lorraine Park near Frye Pond)',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Restrooms & hot showers, playground, pavilion, mountain bike/hiking trails, paddling & fishing on Frye, Field & Stearns Ponds.',
+        officialUrl: 'https://www.mass.gov/location-details/harold-parker-state-forest',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: null,
+        coffee: null,
+        water: true,
+        store: false,
+        bathrooms: 3,
+        recycling: false,
+        dogs: true,
+        paddle: true,
+        profile: 'Quick Weekend Woods Escape'
+      },
+      {
+        name: 'Greenfield State Park',
+        location: 'Greenfield, NH',
+        region: 'Monadnock Region, NH',
+        cost: 35,
+        feeNote: '$35 standard (+$7 NH booking fee; 2 adults + 4 kids)',
+        season: '1st Weekend May – Last Weekend Oct',
+        sites: 'Wooded tent/RV sites + group & Adirondack shelters',
+        hookups: 'No hookups (RV dump station)',
+        amenitiesSummary: 'Modern restrooms & hot showers, camp store w/ canoe & kayak rentals, Campers’ Beach on Otter Lake (no pets on beach).',
+        officialUrl: 'https://www.nhstateparks.org/activities/camping/',
+        reserveUrl: 'https://www.nhstateparks.org/activities/camping/',
+        parkAlert: '',
+        signal: null,
+        coffee: null,
+        water: true,
+        store: true,
+        bathrooms: 3,
+        recycling: false,
+        dogs: true,
+        paddle: true,
+        profile: 'Scenic Lake Paddling'
+      },
+      {
+        name: 'Mohawk Trail State Forest',
+        location: 'Charlemont, MA',
+        region: 'Berkshires / Western MA',
+        cost: 17,
+        feeNote: '$17 MA res / $54 non-res (+$4.50 booking fee)',
+        season: 'Spring – Fall (plus winter cabin camping)',
+        sites: '53 wooded sites + 6 CCC log cabins',
+        hookups: 'No hookups',
+        amenitiesSummary: 'Upgraded restrooms & hot showers, drinking water, pavilion, premier river trout fishing & mountain hiking trails.',
+        officialUrl: 'https://www.mass.gov/location-details/mohawk-trail-state-forest',
+        reserveUrl: 'https://massdcrcamping.reserveamerica.com/',
+        parkAlert: '',
+        signal: 1,
+        coffee: null,
+        water: true,
+        store: false,
+        bathrooms: 2,
+        recycling: false,
+        dogs: true,
+        paddle: false,
+        profile: 'River & Mountain Solitude'
+      }
     ];
 
     const STARTER_REVIEWS = [
@@ -2630,6 +2857,48 @@
         avgBadge.classList.add('hidden');
       }
 
+      const infoCard = document.getElementById('selectedCampgroundInfoCard');
+      const refPark = CAMPGROUND_DATA.find(
+        c => c.name.toLowerCase() === cg.name.toLowerCase()
+      );
+      if (infoCard && refPark) {
+        infoCard.classList.remove('hidden');
+        infoCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-forest-900">🏕️ Official Campground Info</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-forest-200 text-[10px] font-bold text-forest-800">Verified ${escapeHtml(CAMPGROUND_INFO_LAST_UPDATED)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${refPark.officialUrl ? `<a href="${escapeHtml(refPark.officialUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-forest-100 border border-forest-200 text-[11px] font-bold text-forest-800 transition">Official Park Page ↗</a>` : ''}
+              ${refPark.reserveUrl ? `<a href="${escapeHtml(refPark.reserveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-forest-700 hover:bg-forest-800 text-[11px] font-bold text-white transition">Reserve / Rates ↗</a>` : ''}
+            </div>
+          </div>
+          ${refPark.parkAlert ? `<div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-900">⚠️ ${escapeHtml(refPark.parkAlert)}</div>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="bg-white rounded-xl p-2.5 border border-forest-200/70">
+              <span class="block text-[10px] font-bold uppercase text-forest-700">Season</span>
+              <span class="font-semibold text-slatewarm-900">${escapeHtml(refPark.season || 'Seasonal')}</span>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-forest-200/70">
+              <span class="block text-[10px] font-bold uppercase text-forest-700">Nightly Rate</span>
+              <span class="font-semibold text-slatewarm-900">${escapeHtml(refPark.feeNote || `$${refPark.cost}/night`)}</span>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-forest-200/70">
+              <span class="block text-[10px] font-bold uppercase text-forest-700">Sites &amp; Hookups</span>
+              <span class="font-semibold text-slatewarm-900">${escapeHtml(refPark.sites || 'Tent/RV sites')}${refPark.hookups ? ` • ${escapeHtml(refPark.hookups)}` : ''}</span>
+            </div>
+            <div class="bg-white rounded-xl p-2.5 border border-forest-200/70">
+              <span class="block text-[10px] font-bold uppercase text-forest-700">Key Amenities</span>
+              <span class="font-medium text-slatewarm-800">${escapeHtml(refPark.amenitiesSummary || refPark.profile)}</span>
+            </div>
+          </div>
+        `;
+      } else if (infoCard) {
+        infoCard.classList.add('hidden');
+        infoCard.innerHTML = '';
+      }
+
       const matchingReviews = reviews.filter(r => {
         if (typeof r.campground !== 'string' || r.campground.toLowerCase() !== cg.name.toLowerCase()) return false;
         if (tierFilter === 'ALL') return true;
@@ -2816,6 +3085,11 @@
     }
 
     function renderLocationBreakdown() {
+      const verifiedBadge = document.getElementById('campgroundInfoVerifiedBadge');
+      if (verifiedBadge) {
+        verifiedBadge.textContent = `Park Info Verified: ${CAMPGROUND_INFO_LAST_UPDATED}`;
+      }
+
       const scoredParks = computeLocationScores();
       const regionalData = computeRegionalRollup(scoredParks);
 
@@ -2901,10 +3175,14 @@
               </span>
             </td>
             <td class="py-3.5 px-3">
-              <div class="font-extrabold text-forest-900 underline decoration-forest-300 underline-offset-2">${escapeHtml(p.name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-extrabold text-forest-900 underline decoration-forest-300 underline-offset-2">${escapeHtml(p.name)}</span>
+                ${p.officialUrl ? `<a href="${escapeHtml(p.officialUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[10px] font-bold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200 px-1.5 py-0.5 rounded-md no-underline">Info ↗</a>` : ''}
+              </div>
               <div class="text-xs text-slatewarm-700">${escapeHtml(p.location)} • <span class="font-semibold text-forest-700">${escapeHtml(p.region)}</span></div>
+              ${p.season ? `<div class="text-[11px] text-slatewarm-700 mt-0.5">${escapeHtml(p.season)}</div>` : ''}
             </td>
-            <td class="py-3.5 px-2.5 text-center font-bold text-slatewarm-900 whitespace-nowrap">$${p.cost}</td>
+            <td class="py-3.5 px-2.5 text-center font-bold text-slatewarm-900 whitespace-nowrap" title="${escapeHtml(p.feeNote || `$${p.cost}/night`)}">$${p.cost}</td>
             <td class="py-3.5 px-2.5">
               ${miniBar(p.avgSiteRating, 5, p.hasLoggedReviews ? 'bg-emerald-600' : 'bg-slatewarm-400')}
               <span class="text-[10px] text-slatewarm-700">${p.hasLoggedReviews ? `${p.reviewCount} review${p.reviewCount > 1 ? 's' : ''}` : 'Default 3.50'}</span>
