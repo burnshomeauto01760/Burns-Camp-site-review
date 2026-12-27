@@ -325,30 +325,14 @@
           </div>
         </div>
       </div>
-
-      <!-- Primary Tab Navigation Bar -->
-      <nav class="flex gap-2 overflow-x-auto pt-1" aria-label="Main Tabs">
-        <button type="button" id="tabBtnReviews" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold bg-slatewarm-100 text-forest-900 shadow-sm flex items-center gap-2 transition whitespace-nowrap">
-          <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-          </svg>
-          <span>Review Form</span>
-        </button>
-        <button type="button" id="tabBtnBreakdown" class="px-4 sm:px-5 py-3 rounded-t-2xl text-xs sm:text-sm font-extrabold text-forest-100 hover:text-white hover:bg-forest-800/70 flex items-center gap-2 transition whitespace-nowrap">
-          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-          </svg>
-          <span>Campground Breakdown</span>
-        </button>
-      </nav>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full">
+  <!-- Main Content (Single Unified Page) -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-10">
 
-    <!-- TAB 1: SITE REVIEW FORM & LOG -->
-    <div id="tabPanelReviews" class="space-y-10">
+    <!-- SECTION 1: REVIEW FORM & LIVE PREVIEW -->
+    <div id="tabPanelReviews" class="space-y-8">
 
       <!-- Site Owner Email Verification Banner (Only visible for unverified burnshomeauto@gmail.com) -->
       <div id="ownerVerifyBanner" class="hidden rounded-2xl bg-gold-50 border border-gold-400/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
@@ -643,22 +627,22 @@
         </aside>
       </section>
 
-    </div><!-- End Tab 1: Review Form Only -->
+    </div><!-- End Section 1: Review Form -->
 
-    <!-- TAB 2: CAMPGROUND BREAKDOWN & REVIEWS -->
-    <div id="tabPanelBreakdown" class="hidden space-y-8">
+    <!-- SECTION 2: CAMPGROUND BREAKDOWN TABS & REVIEWS -->
+    <div id="tabPanelBreakdown" class="space-y-8">
 
-      <!-- Campground Quick-Links Directory & Selected Reviews Drawer -->
+      <!-- Campground Breakdown Tabs & Selected Reviews Drawer -->
       <section id="campgroundLinksSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5 scroll-mt-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slatewarm-100 pb-4">
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Reviews</h2>
+              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Breakdown &amp; Reviews</h2>
               <span id="logTotalBadge" class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-extrabold">0 Sites</span>
               <span id="campgroundLinksCount" class="px-2.5 py-0.5 rounded-full bg-slatewarm-100 text-slatewarm-700 text-xs font-bold">10 Campgrounds</span>
             </div>
             <p class="text-xs sm:text-sm text-slatewarm-700 mt-1">
-              Click any campground below (or in the scorecard table) to view its site reviews • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
+              Click any campground tab below to view its site reviews underneath • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
             </p>
           </div>
 
@@ -2099,34 +2083,9 @@
       setTimeout(() => window.location.reload(), 500);
     }
 
-    // ==========================================
-    // Tab Switching Logic
-    // ==========================================
-    function switchMainTab(tabName) {
-      const panelReviews = document.getElementById('tabPanelReviews');
-      const panelBreakdown = document.getElementById('tabPanelBreakdown');
-      const btnReviews = document.getElementById('tabBtnReviews');
-      const btnBreakdown = document.getElementById('tabBtnBreakdown');
-
-      const activeClasses = ['bg-slatewarm-100', 'text-forest-900', 'shadow-sm'];
-      const inactiveClasses = ['text-forest-100', 'hover:text-white', 'hover:bg-forest-800/70'];
-
-      if (tabName === 'breakdown') {
-        panelReviews.classList.add('hidden');
-        panelBreakdown.classList.remove('hidden');
-        btnBreakdown.classList.remove(...inactiveClasses);
-        btnBreakdown.classList.add(...activeClasses);
-        btnReviews.classList.remove(...activeClasses);
-        btnReviews.classList.add(...inactiveClasses);
-        renderLocationBreakdown();
-      } else {
-        panelBreakdown.classList.add('hidden');
-        panelReviews.classList.remove('hidden');
-        btnReviews.classList.remove(...inactiveClasses);
-        btnReviews.classList.add(...activeClasses);
-        btnBreakdown.classList.remove(...activeClasses);
-        btnBreakdown.classList.add(...inactiveClasses);
-      }
+    // Single-page layout helper (keeps all breakdown views synced)
+    function switchMainTab() {
+      renderLocationBreakdown();
     }
 
     // ==========================================
@@ -2478,12 +2437,16 @@
       const countBadge = document.getElementById('campgroundLinksCount');
       if (!wrap) return;
 
+      const scoredMap = new Map(
+        computeLocationScores().map(p => [p.name.toLowerCase(), p])
+      );
       const campgrounds = getOrderedCampgroundsWithMeta();
       if (countBadge) {
         countBadge.textContent = `${campgrounds.length} Campground${campgrounds.length === 1 ? '' : 's'}`;
       }
 
       wrap.innerHTML = campgrounds.map(cg => {
+        const scored = scoredMap.get(cg.name.toLowerCase());
         const hasReviews = cg.reviewCount > 0;
         const isSelected = selectedCampgroundName && selectedCampgroundName.toLowerCase() === cg.name.toLowerCase();
 
@@ -2492,6 +2455,7 @@
         let subStyle;
         let pillStyle;
         let scoreStyle;
+        let rankStyle;
 
         if (isSelected) {
           cardStyle = 'border-forest-800 bg-forest-700 text-white shadow-md ring-2 ring-forest-600/30';
@@ -2499,28 +2463,39 @@
           subStyle = 'text-forest-100';
           pillStyle = 'bg-white text-forest-900';
           scoreStyle = 'bg-forest-800 border-forest-600 text-gold-400';
+          rankStyle = 'bg-gold-500 text-forest-950';
         } else if (hasReviews) {
           cardStyle = 'border-forest-200 bg-forest-50/60 hover:bg-forest-100/80 hover:border-forest-400';
           titleStyle = 'text-forest-900 group-hover:text-forest-700';
           subStyle = 'text-slatewarm-700';
           pillStyle = 'bg-forest-700 text-white';
           scoreStyle = 'bg-white border-forest-200 text-forest-800';
+          rankStyle = 'bg-forest-800 text-white';
         } else {
           cardStyle = 'border-slatewarm-200 bg-slatewarm-50/70 hover:bg-slatewarm-100 hover:border-slatewarm-300';
           titleStyle = 'text-slatewarm-900 group-hover:text-forest-700';
           subStyle = 'text-slatewarm-700';
           pillStyle = 'bg-slatewarm-200 text-slatewarm-700';
           scoreStyle = 'bg-white border-slatewarm-200 text-slatewarm-800';
+          rankStyle = 'bg-slatewarm-200 text-slatewarm-800';
         }
 
+        const costLabel = scored ? `$${scored.cost}/nt` : '';
+        const scoreDisplay = cg.avgScore !== null
+          ? `★ ${cg.avgScore.toFixed(2)}`
+          : (scored ? `Score ${scored.composite.toFixed(2)}` : '');
+
         return `
-          <a href="#${escapeHtml(cg.slug)}" data-jump-campground="${escapeHtml(cg.name)}" aria-expanded="${isSelected ? 'true' : 'false'}" class="group rounded-2xl border ${cardStyle} px-4 py-3 transition flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold ${titleStyle} truncate">${escapeHtml(cg.name)}</div>
-              <div class="text-[11px] ${subStyle} truncate">${escapeHtml(cg.location)}</div>
+          <a href="#${escapeHtml(cg.slug)}" data-jump-campground="${escapeHtml(cg.name)}" aria-expanded="${isSelected ? 'true' : 'false'}" class="group rounded-2xl border ${cardStyle} px-3.5 py-3 transition flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${scored ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-black shrink-0 ${rankStyle}">#${scored.rank}</span>` : ''}
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold ${titleStyle} truncate">${escapeHtml(cg.name)}</div>
+                <div class="text-[11px] ${subStyle} truncate">${escapeHtml(cg.location)}${costLabel ? ` • ${costLabel}` : ''}</div>
+              </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${cg.avgScore !== null ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${scoreStyle}">★ ${cg.avgScore.toFixed(2)}</span>` : ''}
+              ${scoreDisplay ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${scoreStyle}">${scoreDisplay}</span>` : ''}
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pillStyle}">${cg.reviewCount} ${cg.reviewCount === 1 ? 'review' : 'reviews'}</span>
             </div>
           </a>
@@ -3216,8 +3191,6 @@
     document.getElementById('closeSuggestModalBtn').addEventListener('click', closeSuggestModal);
     document.getElementById('cancelSuggestModalBtn').addEventListener('click', closeSuggestModal);
     document.getElementById('suggestChangeForm').addEventListener('submit', handleSuggestSubmit);
-    document.getElementById('tabBtnReviews').addEventListener('click', () => switchMainTab('reviews'));
-    document.getElementById('tabBtnBreakdown').addEventListener('click', () => switchMainTab('breakdown'));
     document.getElementById('syncStatusPill').addEventListener('click', openCloudSetupModal);
     document.getElementById('closeCloudModalBtn').addEventListener('click', closeCloudSetupModal);
     document.getElementById('cancelCloudModalBtn').addEventListener('click', closeCloudSetupModal);
