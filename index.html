@@ -532,41 +532,72 @@
             </div>
           </div>
 
-          <!-- Single Site Photo Upload -->
+          <!-- Site Photos Upload (Max 2) -->
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between gap-2">
-              <label for="sitePhotoInput" class="block text-sm font-semibold text-slatewarm-900">
-                📸 Site Photo <span class="font-normal text-slatewarm-700">(Optional — Max 1)</span>
-              </label>
+              <span class="block text-sm font-semibold text-slatewarm-900">
+                📸 Site Photos <span class="font-normal text-slatewarm-700">(Optional — Max 2)</span>
+              </span>
               <span id="photoSizeBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200"></span>
             </div>
 
-            <!-- 1-Photo Limit Warning -->
+            <!-- 2-Photo Limit Warning & Tip -->
             <div class="rounded-2xl bg-gold-50 border border-gold-400/60 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-amber-950 leading-relaxed">
               <span class="text-base leading-none shrink-0 mt-0.5">⚠️</span>
               <p>
-                <strong>Limit: 1 photo per review.</strong> You can only add <strong>one photo</strong> to each review, so make it a good photo showing the campsite and your setup on it! <span class="text-amber-900/80">(Automatically resized to stay fast and lightweight.)</span>
+                <strong>Limit: 2 photos per review.</strong> We suggest adding <strong>1 photo of the empty site</strong> and <strong>1 photo with your setup on the site</strong>! <span class="text-amber-900/80">(Automatically resized to stay fast and lightweight.)</span> <span class="text-2xl leading-none align-middle ml-1" role="img" aria-label="big smiley face">😊</span>
               </p>
             </div>
 
-            <input type="file" id="sitePhotoInput" accept="image/*" class="hidden">
+            <input type="file" id="sitePhotoInput1" accept="image/*" class="hidden">
+            <input type="file" id="sitePhotoInput2" accept="image/*" class="hidden">
 
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" id="choosePhotoBtn" class="px-4 py-2.5 rounded-xl bg-slatewarm-100 hover:bg-forest-50 border border-slatewarm-300 hover:border-forest-400 text-slatewarm-900 text-xs sm:text-sm font-bold transition flex items-center gap-2">
-                <svg class="w-4 h-4 text-forest-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                </svg>
-                <span id="choosePhotoBtnLabel">Add 1 Site Photo</span>
-              </button>
-              <button type="button" id="removePhotoBtn" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
-                Remove Photo
-              </button>
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Photo 1: Empty Site -->
+              <div class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-forest-900">🌲 Photo 1: Empty Site</span>
+                  <span id="photoSizeBadge1" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900"></span>
+                </div>
+                <div id="photoPreviewWrap1" class="hidden rounded-xl overflow-hidden border border-slatewarm-200 bg-white">
+                  <img id="photoPreviewImg1" src="" alt="Empty site photo preview" class="w-full h-40 object-cover">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="choosePhotoBtn1" class="px-3.5 py-2 rounded-xl bg-white hover:bg-forest-50 border border-slatewarm-300 hover:border-forest-400 text-slatewarm-900 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-forest-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span id="choosePhotoBtnLabel1">Add Empty Site Photo</span>
+                  </button>
+                  <button type="button" id="removePhotoBtn1" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+                    Remove
+                  </button>
+                </div>
+              </div>
 
-            <!-- Selected Photo Preview -->
-            <div id="photoPreviewWrap" class="hidden rounded-2xl border border-slatewarm-200 bg-slatewarm-50 p-2.5 max-w-sm">
-              <img id="photoPreviewImg" src="" alt="Selected campsite photo preview" class="w-full max-h-56 object-cover rounded-xl border border-slatewarm-200">
+              <!-- Photo 2: Setup on Site -->
+              <div class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-forest-900">⛺ Photo 2: Setup on Site</span>
+                  <span id="photoSizeBadge2" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900"></span>
+                </div>
+                <div id="photoPreviewWrap2" class="hidden rounded-xl overflow-hidden border border-slatewarm-200 bg-white">
+                  <img id="photoPreviewImg2" src="" alt="Setup on site photo preview" class="w-full h-40 object-cover">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="choosePhotoBtn2" class="px-3.5 py-2 rounded-xl bg-white hover:bg-forest-50 border border-slatewarm-300 hover:border-forest-400 text-slatewarm-900 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-forest-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span id="choosePhotoBtnLabel2">Add Setup Photo</span>
+                  </button>
+                  <button type="button" id="removePhotoBtn2" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+                    Remove
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1373,6 +1404,7 @@
     let currentBathroom = 1;
     let currentSiteVibe = 'Family Friendly';
     let currentPhotoDataUrl = null;
+    let currentPhotoDataUrl2 = null;
     let editingReviewId = null;
     let editingReviewCreatedAt = null;
     let selectedCampgroundName = null;
@@ -1847,34 +1879,81 @@
     }
 
     function updatePhotoPreviewUI() {
-      const previewWrap = document.getElementById('photoPreviewWrap');
-      const previewImg = document.getElementById('photoPreviewImg');
-      const removeBtn = document.getElementById('removePhotoBtn');
-      const chooseLbl = document.getElementById('choosePhotoBtnLabel');
-      const sizeBadge = document.getElementById('photoSizeBadge');
+      const slots = [
+        {
+          dataUrl: currentPhotoDataUrl,
+          previewWrap: document.getElementById('photoPreviewWrap1'),
+          previewImg: document.getElementById('photoPreviewImg1'),
+          removeBtn: document.getElementById('removePhotoBtn1'),
+          chooseLbl: document.getElementById('choosePhotoBtnLabel1'),
+          sizeBadge: document.getElementById('photoSizeBadge1'),
+          defaultLabel: 'Add Empty Site Photo',
+          replaceLabel: 'Replace Photo'
+        },
+        {
+          dataUrl: currentPhotoDataUrl2,
+          previewWrap: document.getElementById('photoPreviewWrap2'),
+          previewImg: document.getElementById('photoPreviewImg2'),
+          removeBtn: document.getElementById('removePhotoBtn2'),
+          chooseLbl: document.getElementById('choosePhotoBtnLabel2'),
+          sizeBadge: document.getElementById('photoSizeBadge2'),
+          defaultLabel: 'Add Setup Photo',
+          replaceLabel: 'Replace Photo'
+        }
+      ];
 
-      if (isSafePhotoDataUrl(currentPhotoDataUrl)) {
-        const approxKb = Math.max(1, Math.round((currentPhotoDataUrl.length * 3) / 4 / 1024));
-        previewImg.src = currentPhotoDataUrl;
-        previewWrap.classList.remove('hidden');
-        removeBtn.classList.remove('hidden');
-        chooseLbl.textContent = 'Replace Site Photo';
-        sizeBadge.textContent = `1 / 1 Photo (~${approxKb} KB)`;
-        sizeBadge.classList.remove('hidden');
-      } else {
-        previewImg.src = '';
-        previewWrap.classList.add('hidden');
-        removeBtn.classList.add('hidden');
-        chooseLbl.textContent = 'Add 1 Site Photo';
-        sizeBadge.classList.add('hidden');
-        sizeBadge.textContent = '';
+      let count = 0;
+      let totalKb = 0;
+      slots.forEach(slot => {
+        if (isSafePhotoDataUrl(slot.dataUrl)) {
+          const approxKb = Math.max(1, Math.round((slot.dataUrl.length * 3) / 4 / 1024));
+          count++;
+          totalKb += approxKb;
+          slot.previewImg.src = slot.dataUrl;
+          slot.previewWrap.classList.remove('hidden');
+          slot.removeBtn.classList.remove('hidden');
+          slot.chooseLbl.textContent = slot.replaceLabel;
+          slot.sizeBadge.textContent = `~${approxKb} KB`;
+          slot.sizeBadge.classList.remove('hidden');
+        } else {
+          slot.previewImg.src = '';
+          slot.previewWrap.classList.add('hidden');
+          slot.removeBtn.classList.add('hidden');
+          slot.chooseLbl.textContent = slot.defaultLabel;
+          slot.sizeBadge.classList.add('hidden');
+          slot.sizeBadge.textContent = '';
+        }
+      });
+
+      const totalBadge = document.getElementById('photoSizeBadge');
+      if (totalBadge) {
+        if (count > 0) {
+          totalBadge.textContent = `${count} / 2 Photo${count === 1 ? '' : 's'} (~${totalKb} KB)`;
+          totalBadge.classList.remove('hidden');
+        } else {
+          totalBadge.classList.add('hidden');
+          totalBadge.textContent = '';
+        }
       }
     }
 
-    function clearSelectedPhoto() {
-      currentPhotoDataUrl = null;
-      const input = document.getElementById('sitePhotoInput');
-      if (input) input.value = '';
+    function clearSelectedPhoto(slotIndex = 0) {
+      if (slotIndex === 1) {
+        currentPhotoDataUrl = null;
+        const input1 = document.getElementById('sitePhotoInput1');
+        if (input1) input1.value = '';
+      } else if (slotIndex === 2) {
+        currentPhotoDataUrl2 = null;
+        const input2 = document.getElementById('sitePhotoInput2');
+        if (input2) input2.value = '';
+      } else {
+        currentPhotoDataUrl = null;
+        currentPhotoDataUrl2 = null;
+        const input1 = document.getElementById('sitePhotoInput1');
+        const input2 = document.getElementById('sitePhotoInput2');
+        if (input1) input1.value = '';
+        if (input2) input2.value = '';
+      }
       updatePhotoPreviewUI();
     }
 
@@ -1971,6 +2050,7 @@
         localHotSpots: String(fields.localHotSpots || '').trim().slice(0, 1000),
         notes: String(fields.notes || '').trim().slice(0, 1000),
         photoDataUrl: isSafePhotoDataUrl(fields.photoDataUrl) ? fields.photoDataUrl : null,
+        photoDataUrl2: isSafePhotoDataUrl(fields.photoDataUrl2) ? fields.photoDataUrl2 : null,
         createdAt: Math.trunc(Number(createdAt)),
         updatedAt: Math.trunc(Number(updatedAt))
       };
@@ -2695,8 +2775,11 @@
       document.getElementById('localHotSpotsInput').value = target.localHotSpots || '';
       document.getElementById('notesInput').value = target.notes || '';
       currentPhotoDataUrl = isSafePhotoDataUrl(target.photoDataUrl) ? target.photoDataUrl : null;
-      const photoInput = document.getElementById('sitePhotoInput');
-      if (photoInput) photoInput.value = '';
+      currentPhotoDataUrl2 = isSafePhotoDataUrl(target.photoDataUrl2) ? target.photoDataUrl2 : null;
+      const photoInput1 = document.getElementById('sitePhotoInput1');
+      const photoInput2 = document.getElementById('sitePhotoInput2');
+      if (photoInput1) photoInput1.value = '';
+      if (photoInput2) photoInput2.value = '';
       updatePhotoPreviewUI();
 
       document.getElementById('formHeading').textContent = 'Edit Site Evaluation';
@@ -3004,14 +3087,28 @@
               </div>
             </div>
 
-            ${isSafePhotoDataUrl(r.photoDataUrl) ? `
-              <div class="mt-3">
-                <button type="button" data-action="view-photo" data-id="${escapeHtml(r.id)}" class="group relative block w-full overflow-hidden rounded-2xl border border-slatewarm-200 bg-slatewarm-100 focus:outline-none focus:ring-2 focus:ring-forest-600" title="Click to view larger campsite photo">
-                  <img src="${r.photoDataUrl}" alt="Campsite photo for ${escapeHtml(r.campground)} Site #${escapeHtml(r.siteNumber)}" loading="lazy" class="w-full h-48 object-cover group-hover:scale-[1.02] transition duration-200">
-                  <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slatewarm-900/75 text-white text-[11px] font-bold backdrop-blur-sm">🔍 Tap to enlarge</span>
-                </button>
-              </div>
-            ` : ''}
+            ${(() => {
+              const sitePhotos = [];
+              if (isSafePhotoDataUrl(r.photoDataUrl)) {
+                sitePhotos.push({ slot: 1, label: '🌲 Empty Site', src: r.photoDataUrl });
+              }
+              if (isSafePhotoDataUrl(r.photoDataUrl2)) {
+                sitePhotos.push({ slot: 2, label: '⛺ Setup on Site', src: r.photoDataUrl2 });
+              }
+              if (sitePhotos.length === 0) return '';
+              const gridCols = sitePhotos.length === 2 ? 'grid-cols-2' : 'grid-cols-1';
+              return `
+                <div class="mt-3 grid ${gridCols} gap-2">
+                  ${sitePhotos.map(ph => `
+                    <button type="button" data-action="view-photo" data-id="${escapeHtml(r.id)}" data-photo-slot="${ph.slot}" class="group relative block w-full overflow-hidden rounded-2xl border border-slatewarm-200 bg-slatewarm-100 focus:outline-none focus:ring-2 focus:ring-forest-600" title="Click to view larger campsite photo">
+                      <img src="${ph.src}" alt="${escapeHtml(ph.label)} photo for ${escapeHtml(r.campground)} Site #${escapeHtml(r.siteNumber)}" loading="lazy" class="w-full ${sitePhotos.length === 2 ? 'h-36 sm:h-40' : 'h-48'} object-cover group-hover:scale-[1.02] transition duration-200">
+                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slatewarm-900/75 text-white text-[10px] font-bold backdrop-blur-sm">${ph.label}</span>
+                      <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-slatewarm-900/75 text-white text-[10px] font-bold backdrop-blur-sm">🔍 Enlarge</span>
+                    </button>
+                  `).join('')}
+                </div>
+              `;
+            })()}
 
             ${r.localHotSpots ? `
               <div class="mt-3 bg-gold-50/70 rounded-xl p-2.5 border border-gold-400/30">
@@ -3159,8 +3256,11 @@
 
       if (action === 'view-photo') {
         const target = reviews.find(r => r.id === id);
-        if (target && isSafePhotoDataUrl(target.photoDataUrl)) {
-          openPhotoLightbox(target.photoDataUrl, `${target.campground} — Site #${target.siteNumber}`);
+        const slot = Number(btn.dataset.photoSlot || 1);
+        const photoUrl = slot === 2 ? target?.photoDataUrl2 : target?.photoDataUrl;
+        const slotTitle = slot === 2 ? 'Setup on Site' : 'Empty Site';
+        if (target && isSafePhotoDataUrl(photoUrl)) {
+          openPhotoLightbox(photoUrl, `${target.campground} — Site #${target.siteNumber} (${slotTitle})`);
         }
         return;
       }
@@ -3735,37 +3835,50 @@
       document.getElementById('cancelEditBtn').click();
     });
 
-    document.getElementById('choosePhotoBtn').addEventListener('click', () => {
-      document.getElementById('sitePhotoInput').click();
-    });
-
-    document.getElementById('removePhotoBtn').addEventListener('click', () => {
-      clearSelectedPhoto();
-      showToast('Photo removed from form.');
-    });
-
-    document.getElementById('sitePhotoInput').addEventListener('change', async (e) => {
-      const files = e.target.files;
-      if (!files || files.length === 0) return;
-      if (files.length > 1) {
-        showToast('Only 1 photo is allowed per review — using the first photo selected.', true);
+    async function handleSitePhotoSelection(slotIndex, fileList) {
+      if (!fileList || fileList.length === 0) return;
+      if (fileList.length > 1) {
+        showToast('Please select 1 photo per slot (max 2 photos per review).', true);
       }
-      const chooseBtn = document.getElementById('choosePhotoBtn');
-      const chooseLbl = document.getElementById('choosePhotoBtnLabel');
+      const chooseBtn = document.getElementById(slotIndex === 1 ? 'choosePhotoBtn1' : 'choosePhotoBtn2');
+      const chooseLbl = document.getElementById(slotIndex === 1 ? 'choosePhotoBtnLabel1' : 'choosePhotoBtnLabel2');
       chooseBtn.disabled = true;
-      chooseLbl.textContent = 'Compressing photo...';
+      chooseLbl.textContent = 'Compressing...';
       try {
-        currentPhotoDataUrl = await compressSitePhoto(files[0]);
+        const compressed = await compressSitePhoto(fileList[0]);
+        if (slotIndex === 1) currentPhotoDataUrl = compressed;
+        else currentPhotoDataUrl2 = compressed;
         updatePhotoPreviewUI();
-        showToast('Site photo attached and compressed!');
+        showToast(slotIndex === 1 ? 'Empty site photo attached!' : 'Setup photo attached!');
       } catch (err) {
         console.error('Photo compression error:', err);
-        clearSelectedPhoto();
+        clearSelectedPhoto(slotIndex);
         showToast(err?.message || 'Could not attach photo.', true);
       } finally {
         chooseBtn.disabled = false;
         updatePhotoPreviewUI();
       }
+    }
+
+    document.getElementById('choosePhotoBtn1').addEventListener('click', () => {
+      document.getElementById('sitePhotoInput1').click();
+    });
+    document.getElementById('choosePhotoBtn2').addEventListener('click', () => {
+      document.getElementById('sitePhotoInput2').click();
+    });
+    document.getElementById('removePhotoBtn1').addEventListener('click', () => {
+      clearSelectedPhoto(1);
+      showToast('Empty site photo removed.');
+    });
+    document.getElementById('removePhotoBtn2').addEventListener('click', () => {
+      clearSelectedPhoto(2);
+      showToast('Setup photo removed.');
+    });
+    document.getElementById('sitePhotoInput1').addEventListener('change', (e) => {
+      handleSitePhotoSelection(1, e.target.files);
+    });
+    document.getElementById('sitePhotoInput2').addEventListener('change', (e) => {
+      handleSitePhotoSelection(2, e.target.files);
     });
 
     document.getElementById('closePhotoLightboxBtn').addEventListener('click', closePhotoLightbox);
@@ -3854,7 +3967,8 @@
         coffeeMinutes: coffeeRaw !== '' ? Number(coffeeRaw) : null,
         localHotSpots: document.getElementById('localHotSpotsInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim(),
-        photoDataUrl: currentPhotoDataUrl
+        photoDataUrl: currentPhotoDataUrl,
+        photoDataUrl2: currentPhotoDataUrl2
       };
 
       const submitBtn = document.getElementById('submitReviewBtn');
