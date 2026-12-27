@@ -110,7 +110,7 @@
         <p class="font-bold">How live sync works:</p>
         <ol class="list-decimal list-inside space-y-1 text-forest-800">
           <li>Anyone with the app link sees live updates in real time.</li>
-          <li>Sign in with Google to add new reviews and edit/delete your own reviews.</li>
+          <li>Sign in with your email and password to add new reviews and edit/delete your own reviews.</li>
           <li>Paste your Firebase Web App <code class="bg-white px-1.5 py-0.5 rounded border border-forest-200">firebaseConfig</code> below to override or connect a Firebase project:</li>
         </ol>
       </div>
@@ -196,22 +196,6 @@
           Sign In
         </button>
       </form>
-
-      <div class="relative flex items-center py-1">
-        <div class="flex-grow border-t border-slatewarm-200"></div>
-        <span class="shrink mx-3 text-[11px] font-semibold text-slatewarm-700 uppercase">or</span>
-        <div class="flex-grow border-t border-slatewarm-200"></div>
-      </div>
-
-      <button type="button" id="modalGoogleSignInBtn" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slatewarm-50 border border-slatewarm-300 text-slatewarm-900 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 01-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0012 24z"/>
-          <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 014.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 000 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
-          <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
     </div>
   </div>
 
@@ -241,19 +225,9 @@
             <span id="syncStatusText">Connecting...</span>
           </button>
 
-          <!-- Signed-out Auth Buttons -->
-          <button type="button" id="googleSignInBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slatewarm-100 text-slatewarm-900 text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 01-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0012 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 014.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 000 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
-              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 001.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
-            </svg>
-            <span>Google</span>
-          </button>
-
-          <button type="button" id="emailSignInBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <!-- Signed-out Email Sign-In Button -->
+          <button type="button" id="emailSignInBtn" class="px-4 py-2 rounded-xl bg-white hover:bg-slatewarm-100 text-slatewarm-900 text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0 text-forest-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
             </svg>
             <span>Email Sign In</span>
@@ -324,17 +298,12 @@
           <!-- Sign-in Prompt Banner (visible in Cloud mode when signed out) -->
           <div id="authNoticeBanner" class="hidden rounded-2xl bg-forest-50 border border-forest-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="text-xs text-forest-900 leading-relaxed">
-              <p class="font-bold">Sign in with Google or Email to add or edit reviews</p>
-              <p class="text-forest-800 mt-0.5">Anyone with the link can view live reviews. Sign in so your reviews are saved under your name and only you can edit or delete them.</p>
+              <p class="font-bold">Sign in with your email to add or edit reviews</p>
+              <p class="text-forest-800 mt-0.5">Anyone with the link can view live reviews. Sign in or create an account so your reviews are saved under your name and only you can edit or delete them.</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="bannerEmailSignInBtn" class="px-3 py-2 rounded-xl bg-white hover:bg-slatewarm-50 border border-forest-300 text-forest-900 text-xs font-bold shadow-sm transition">
-                Email Sign In
-              </button>
-              <button type="button" id="bannerSignInBtn" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
-                Google
-              </button>
-            </div>
+            <button type="button" id="bannerEmailSignInBtn" class="shrink-0 px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+              Email Sign In
+            </button>
           </div>
 
           <!-- Editing Banner -->
@@ -763,10 +732,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
@@ -1180,7 +1145,6 @@
     }
 
     function updateAuthUI() {
-      const signInBtn = document.getElementById('googleSignInBtn');
       const emailSignInBtn = document.getElementById('emailSignInBtn');
       const profilePill = document.getElementById('userProfilePill');
       const avatar = document.getElementById('userAvatar');
@@ -1189,7 +1153,6 @@
       const authorInput = document.getElementById('authorNameInput');
 
       if (!isCloudConfigured) {
-        signInBtn.classList.add('hidden');
         emailSignInBtn.classList.add('hidden');
         profilePill.classList.add('hidden');
         profilePill.classList.remove('flex');
@@ -1199,7 +1162,6 @@
       }
 
       if (currentUser) {
-        signInBtn.classList.add('hidden');
         emailSignInBtn.classList.add('hidden');
         profilePill.classList.remove('hidden');
         profilePill.classList.add('flex');
@@ -1217,7 +1179,6 @@
           authorInput.value = name.slice(0, 80);
         }
       } else {
-        signInBtn.classList.remove('hidden');
         emailSignInBtn.classList.remove('hidden');
         profilePill.classList.add('hidden');
         profilePill.classList.remove('flex');
@@ -1227,7 +1188,7 @@
       if (isCloudConnected) {
         const statusDetail = currentUser
           ? `Live cloud sync active • Signed in as ${currentUser.displayName || currentUser.email}`
-          : 'Live cloud sync active (read-only) • Sign in with Google or Email to add or edit reviews';
+          : 'Live cloud sync active (read-only) • Sign in with your email to add or edit reviews';
         setSyncStatus('cloud', 'Live Cloud Sync', statusDetail);
       }
 
@@ -1353,28 +1314,6 @@
       }
     }
 
-    async function handleGoogleSignIn() {
-      if (!auth) {
-        openCloudSetupModal();
-        showToast('Connect your Firebase project config first.', true);
-        return;
-      }
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      try {
-        await signInWithPopup(auth, provider);
-        closeEmailAuthModal();
-        showToast('Signed in with Google! You can now add and edit your reviews.');
-      } catch (err) {
-        if (err?.code === 'auth/popup-blocked') {
-          await signInWithRedirect(auth, provider);
-          return;
-        }
-        console.error('Google sign-in error:', err);
-        showToast(formatFirebaseError(err), true);
-      }
-    }
-
     async function handleSignOut() {
       if (!auth) return;
       try {
@@ -1425,7 +1364,7 @@
 
       if (isCloudConfigured && db) {
         if (!currentUser) {
-          throw new Error('Please sign in with Google or Email to save or edit reviews.');
+          throw new Error('Please sign in with your email to save or edit reviews.');
         }
         const payload = buildFirestorePayload(fields, currentUser.uid, createdAt, now);
         const ref = doc(getReviewsCollection(), reviewId);
@@ -1448,7 +1387,7 @@
     async function removeReviewRecord(reviewId) {
       if (isCloudConfigured && db) {
         if (!currentUser) {
-          throw new Error('Please sign in with Google or Email to delete your review.');
+          throw new Error('Please sign in with your email to delete your review.');
         }
         const ref = doc(getReviewsCollection(), reviewId);
         await deleteDoc(ref);
@@ -1491,7 +1430,7 @@
 
       if (isCloudConfigured && db) {
         if (!currentUser) {
-          showToast('Please sign in with Google or Email first to save starter reviews to the cloud.', true);
+          showToast('Please sign in with your email first to save starter reviews to the cloud.', true);
           return;
         }
         const colRef = getReviewsCollection();
@@ -1545,13 +1484,7 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // Handle redirect sign-in result if popup fallback occurred
-        getRedirectResult(auth).catch((err) => {
-          console.error('Redirect sign-in error:', err);
-          showToast(formatFirebaseError(err), true);
-        });
-
-        // Observe Google sign-in state
+        // Observe email sign-in state
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
           updateAuthUI();
@@ -2418,16 +2351,13 @@
     document.getElementById('cancelCloudModalBtn').addEventListener('click', closeCloudSetupModal);
     document.getElementById('saveCustomConfigBtn').addEventListener('click', saveCustomFirebaseConfig);
     document.getElementById('clearCustomConfigBtn').addEventListener('click', clearCustomFirebaseConfig);
-    document.getElementById('googleSignInBtn').addEventListener('click', handleGoogleSignIn);
     document.getElementById('emailSignInBtn').addEventListener('click', () => openEmailAuthModal('signin'));
-    document.getElementById('bannerSignInBtn').addEventListener('click', handleGoogleSignIn);
     document.getElementById('bannerEmailSignInBtn').addEventListener('click', () => openEmailAuthModal('signin'));
     document.getElementById('closeEmailAuthModalBtn').addEventListener('click', closeEmailAuthModal);
     document.getElementById('authModeSignInTab').addEventListener('click', () => setEmailAuthMode('signin'));
     document.getElementById('authModeSignUpTab').addEventListener('click', () => setEmailAuthMode('signup'));
     document.getElementById('emailAuthForm').addEventListener('submit', handleEmailAuthSubmit);
     document.getElementById('forgotPasswordBtn').addEventListener('click', handleForgotPassword);
-    document.getElementById('modalGoogleSignInBtn').addEventListener('click', handleGoogleSignIn);
     document.getElementById('signOutBtn').addEventListener('click', handleSignOut);
     document.getElementById('headerExportBtn').addEventListener('click', exportToCSV);
     document.getElementById('logExportBtn').addEventListener('click', exportToCSV);
@@ -2491,7 +2421,7 @@
       e.preventDefault();
 
       if (isCloudConfigured && !currentUser) {
-        showToast('Please sign in with Google or Email to save a review.', true);
+        showToast('Please sign in with your email to save a review.', true);
         return;
       }
 
