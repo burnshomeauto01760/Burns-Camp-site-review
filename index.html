@@ -520,7 +520,19 @@
         </aside>
       </section>
 
-      <!-- Saved Reviews Log Section -->
+      <!-- Campground Quick-Links Directory (Directly Underneath New Review Form) -->
+      <section id="campgroundLinksSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-6 space-y-4 scroll-mt-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slatewarm-100 pb-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slatewarm-900">Campground Review Links</h2>
+            <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Select any campground below to jump straight to all of its site reviews</p>
+          </div>
+          <span id="campgroundLinksCount" class="self-start sm:self-auto px-2.5 py-1 rounded-full bg-forest-50 border border-forest-200 text-forest-800 text-xs font-bold">10 Campgrounds</span>
+        </div>
+        <nav id="campgroundQuickLinks" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Campground Review Quick Links"></nav>
+      </section>
+
+      <!-- Saved Reviews Log Section (Grouped by Campground) -->
       <section id="savedLogSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slatewarm-100 pb-5">
           <div>
@@ -559,8 +571,8 @@
           </div>
         </div>
 
-        <!-- Reviews Cards / Responsive List -->
-        <div id="reviewsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <!-- Reviews Grouped by Campground -->
+        <div id="reviewsContainer" class="space-y-8"></div>
 
         <!-- Empty State -->
         <div id="emptyState" class="hidden text-center py-12 px-4 bg-slatewarm-50 rounded-2xl border border-dashed border-slatewarm-300">
@@ -1543,6 +1555,7 @@
 
     function refreshAllViews() {
       populateCampgroundFilter();
+      renderCampgroundQuickLinks();
       renderReviewsList();
       renderLocationBreakdown();
     }
@@ -1830,8 +1843,149 @@
     }
 
     // ==========================================
-    // Saved Reviews List & Filtering
+    // Campground Quick-Links & Grouped Reviews
     // ==========================================
+    function slugifyCampground(name) {
+      return 'cg-' + String(name || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function getOrderedCampgroundsWithMeta() {
+      const metaMap = new Map();
+      CAMPGROUND_DATA.forEach(c => {
+        metaMap.set(c.name.toLowerCase(), {
+          name: c.name,
+          location: c.location,
+          region: c.region
+        });
+      });
+
+      reviews.forEach(r => {
+        if (!r.campground || typeof r.campground !== 'string') return;
+        const key = r.campground.toLowerCase();
+        if (!metaMap.has(key)) {
+          metaMap.set(key, {
+            name: r.campground,
+            location: 'Custom Campground',
+            region: 'Custom / Other'
+          });
+        }
+      });
+
+      const list = Array.from(metaMap.values()).map(cg => {
+        const cgReviews = reviews.filter(
+          r => typeof r.campground === 'string' && r.campground.toLowerCase() === cg.name.toLowerCase()
+        );
+        let avgScore = null;
+        if (cgReviews.length > 0) {
+          const sum = cgReviews.reduce(
+            (acc, r) => acc + calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance).overall,
+            0
+          );
+          avgScore = Number((sum / cgReviews.length).toFixed(2));
+        }
+        return {
+          ...cg,
+          slug: slugifyCampground(cg.name),
+          reviewCount: cgReviews.length,
+          avgScore
+        };
+      });
+
+      // Reviewed campgrounds first (most reviews first), then alphabetical
+      list.sort((a, b) => b.reviewCount - a.reviewCount || a.name.localeCompare(b.name));
+      return list;
+    }
+
+    function selectCampgroundInForm(campgroundName) {
+      cancelEditMode();
+      const cgSelect = document.getElementById('campgroundSelect');
+      const customWrap = document.getElementById('customCampgroundWrap');
+      const customInput = document.getElementById('customCampgroundInput');
+      const knownOption = [...cgSelect.options].some(o => o.value === campgroundName);
+
+      if (knownOption) {
+        cgSelect.value = campgroundName;
+        customWrap.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
+      } else {
+        cgSelect.value = '__OTHER__';
+        customWrap.classList.remove('hidden');
+        customInput.required = true;
+        customInput.value = campgroundName;
+      }
+      updateLivePreview();
+      document.getElementById('reviewForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('siteNumberInput').focus();
+    }
+
+    function renderCampgroundQuickLinks() {
+      const wrap = document.getElementById('campgroundQuickLinks');
+      const countBadge = document.getElementById('campgroundLinksCount');
+      if (!wrap) return;
+
+      const campgrounds = getOrderedCampgroundsWithMeta();
+      if (countBadge) {
+        countBadge.textContent = `${campgrounds.length} Campground${campgrounds.length === 1 ? '' : 's'}`;
+      }
+
+      wrap.innerHTML = campgrounds.map(cg => {
+        const hasReviews = cg.reviewCount > 0;
+        const cardStyle = hasReviews
+          ? 'border-forest-200 bg-forest-50/60 hover:bg-forest-100/80 hover:border-forest-400'
+          : 'border-slatewarm-200 bg-slatewarm-50/70 hover:bg-slatewarm-100 hover:border-slatewarm-300';
+        const pillStyle = hasReviews
+          ? 'bg-forest-700 text-white'
+          : 'bg-slatewarm-200 text-slatewarm-700';
+
+        return `
+          <a href="#${escapeHtml(cg.slug)}" data-jump-campground="${escapeHtml(cg.name)}" class="group rounded-2xl border ${cardStyle} px-4 py-3 transition flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-forest-900 group-hover:text-forest-700 truncate">${escapeHtml(cg.name)}</div>
+              <div class="text-[11px] text-slatewarm-700 truncate">${escapeHtml(cg.location)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${cg.avgScore !== null ? `<span class="px-2 py-0.5 rounded-lg bg-white border border-forest-200 text-forest-800 text-[11px] font-extrabold">★ ${cg.avgScore.toFixed(2)}</span>` : ''}
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pillStyle}">${cg.reviewCount} ${cg.reviewCount === 1 ? 'review' : 'reviews'}</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('campgroundQuickLinks').addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-jump-campground]');
+      if (!link) return;
+      const cgName = link.dataset.jumpCampground;
+      const slug = slugifyCampground(cgName);
+
+      // Ensure filters don't hide the clicked campground section
+      const cgFilterEl = document.getElementById('filterCampground');
+      const tierFilterEl = document.getElementById('filterTier');
+      let needsRerender = false;
+      if (cgFilterEl.value !== 'ALL' && cgFilterEl.value !== cgName) {
+        cgFilterEl.value = 'ALL';
+        needsRerender = true;
+      }
+      if (tierFilterEl.value !== 'ALL') {
+        tierFilterEl.value = 'ALL';
+        needsRerender = true;
+      }
+      if (needsRerender) {
+        renderReviewsList();
+      }
+
+      const targetEl = document.getElementById(slug);
+      if (targetEl) {
+        e.preventDefault();
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', '#' + slug);
+      }
+    });
+
     function populateCampgroundFilter() {
       const filterSelect = document.getElementById('filterCampground');
       const prevVal = filterSelect.value;
@@ -1848,6 +2002,93 @@
       }
     }
 
+    function renderReviewCardHtml(r) {
+      const { proximity, overall, tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
+      const tierStyle = tier === 'Top Pick'
+        ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+        : tier === 'Solid'
+          ? 'bg-gold-100 text-amber-900 border-gold-400/40'
+          : 'bg-rose-100 text-rose-900 border-rose-200';
+
+      const badges = [];
+      if (r.dogFriendly) badges.push('🐾 Dogs OK');
+      if (r.paddleLaunch) badges.push('🛶 Launch');
+      if (r.waterClose) badges.push('💧 Water');
+      if (r.shadeLevel) badges.push('🌲 Shade');
+      if (r.coffeeMinutes !== null && r.coffeeMinutes !== undefined && r.coffeeMinutes !== '') {
+        badges.push(`☕ ${r.coffeeMinutes}m`);
+      }
+
+      const isOwner = !isCloudConfigured || (currentUser && r.ownerUid === currentUser.uid);
+      const wasEdited = r.updatedAt && r.createdAt && r.updatedAt > r.createdAt + 2000;
+      const authorLabel = r.authorName ? `By ${r.authorName}` : 'By Camper';
+
+      return `
+        <article class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50/70 hover:bg-white p-4 sm:p-5 transition shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-base font-extrabold text-slatewarm-900">Site #${escapeHtml(r.siteNumber)}</h4>
+                  <span class="px-2 py-0.5 rounded-md bg-white border border-slatewarm-200 text-xs font-semibold text-forest-800">${escapeHtml(r.campground)}</span>
+                </div>
+                <p class="text-xs text-slatewarm-700 mt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="font-semibold text-forest-800">${escapeHtml(authorLabel)}</span>
+                  ${isOwner && isCloudConfigured ? '<span class="px-1.5 py-0.5 rounded bg-forest-100 text-forest-800 text-[10px] font-bold">You</span>' : ''}
+                  <span>•</span>
+                  <span>${r.dateVisited ? `Visited ${escapeHtml(r.dateVisited)}` : 'Saved Review'}</span>
+                  ${wasEdited ? '<span class="italic text-slatewarm-700">(edited)</span>' : ''}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="text-right mr-1">
+                  <span class="text-lg font-black text-forest-800">${overall.toFixed(2)}</span>
+                  <span class="block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tierStyle}">${tier}</span>
+                </div>
+                ${isOwner ? `
+                  <button type="button" data-action="edit" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-forest-700 hover:bg-forest-50 transition" title="Edit Your Review">
+                    <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Your Review">
+                    <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- 3-Metric Pill Row -->
+            <div class="grid grid-cols-3 gap-2 mt-3.5 text-center">
+              <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
+                <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Signal</span>
+                <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${r.phoneSignal} / 5</span>
+              </div>
+              <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
+                <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Privacy</span>
+                <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${r.privacy} / 5</span>
+              </div>
+              <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
+                <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Bath Prox</span>
+                <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${proximity} / 5 <span class="text-[10px] font-normal text-slatewarm-700">(d:${r.bathroomDistance})</span></span>
+              </div>
+            </div>
+
+            ${r.notes ? `<p class="text-xs text-slatewarm-800 mt-3 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-slatewarm-200/60">${escapeHtml(r.notes)}</p>` : ''}
+          </div>
+
+          ${badges.length > 0 ? `
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-forest-50 text-forest-800 border border-forest-200/70 text-[11px] font-semibold">${escapeHtml(b)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
     function renderReviewsList() {
       const container = document.getElementById('reviewsContainer');
       const emptyState = document.getElementById('emptyState');
@@ -1856,113 +2097,75 @@
 
       document.getElementById('logTotalBadge').textContent = `${reviews.length} Site${reviews.length === 1 ? '' : 's'}`;
 
-      const filtered = reviews.filter(r => {
-        const { tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
-        const matchesCg = cgFilter === 'ALL' || r.campground === cgFilter;
-        const matchesTier = tierFilter === 'ALL' || tier === tierFilter;
-        return matchesCg && matchesTier;
-      });
+      const campgrounds = getOrderedCampgroundsWithMeta().filter(
+        cg => cgFilter === 'ALL' || cg.name === cgFilter
+      );
 
-      if (filtered.length === 0) {
+      const groups = campgrounds.map(cg => {
+        const matchingReviews = reviews.filter(r => {
+          if (typeof r.campground !== 'string' || r.campground.toLowerCase() !== cg.name.toLowerCase()) return false;
+          if (tierFilter === 'ALL') return true;
+          const { tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
+          return tier === tierFilter;
+        });
+        return { cg, matchingReviews };
+      }).filter(g => tierFilter === 'ALL' || g.matchingReviews.length > 0);
+
+      if (groups.length === 0) {
         container.innerHTML = '';
         emptyState.classList.remove('hidden');
         return;
       }
 
       emptyState.classList.add('hidden');
-      container.innerHTML = filtered.map(r => {
-        const { proximity, overall, tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
-        const tierStyle = tier === 'Top Pick'
-          ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
-          : tier === 'Solid'
-            ? 'bg-gold-100 text-amber-900 border-gold-400/40'
-            : 'bg-rose-100 text-rose-900 border-rose-200';
-
-        const badges = [];
-        if (r.dogFriendly) badges.push('🐾 Dogs OK');
-        if (r.paddleLaunch) badges.push('🛶 Launch');
-        if (r.waterClose) badges.push('💧 Water');
-        if (r.shadeLevel) badges.push('🌲 Shade');
-        if (r.coffeeMinutes !== null && r.coffeeMinutes !== undefined && r.coffeeMinutes !== '') {
-          badges.push(`☕ ${r.coffeeMinutes}m`);
-        }
-
-        const isOwner = !isCloudConfigured || (currentUser && r.ownerUid === currentUser.uid);
-        const wasEdited = r.updatedAt && r.createdAt && r.updatedAt > r.createdAt + 2000;
-        const authorLabel = r.authorName ? `By ${r.authorName}` : 'By Camper';
-
+      container.innerHTML = groups.map(({ cg, matchingReviews }) => {
+        const countLabel = `${matchingReviews.length} ${matchingReviews.length === 1 ? 'Review' : 'Reviews'}`;
         return `
-          <article class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50/70 hover:bg-white p-4 sm:p-5 transition shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="text-base font-extrabold text-slatewarm-900">${escapeHtml(r.campground)}</h3>
-                    <span class="px-2 py-0.5 rounded-md bg-white border border-slatewarm-200 text-xs font-bold text-forest-800">Site #${escapeHtml(r.siteNumber)}</span>
-                  </div>
-                  <p class="text-xs text-slatewarm-700 mt-1 flex flex-wrap items-center gap-1.5">
-                    <span class="font-semibold text-forest-800">${escapeHtml(authorLabel)}</span>
-                    ${isOwner && isCloudConfigured ? '<span class="px-1.5 py-0.5 rounded bg-forest-100 text-forest-800 text-[10px] font-bold">You</span>' : ''}
-                    <span>•</span>
-                    <span>${r.dateVisited ? `Visited ${escapeHtml(r.dateVisited)}` : 'Saved Review'}</span>
-                    ${wasEdited ? '<span class="italic text-slatewarm-700">(edited)</span>' : ''}
-                  </p>
-                </div>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <div class="text-right mr-1">
-                    <span class="text-lg font-black text-forest-800">${overall.toFixed(2)}</span>
-                    <span class="block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tierStyle}">${tier}</span>
-                  </div>
-                  ${isOwner ? `
-                    <button type="button" data-action="edit" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-forest-700 hover:bg-forest-50 transition" title="Edit Your Review">
-                      <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                      </svg>
-                    </button>
-                    <button type="button" data-action="delete" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Your Review">
-                      <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  ` : ''}
-                </div>
+          <div id="${escapeHtml(cg.slug)}" class="scroll-mt-6 space-y-3.5 pt-2 first:pt-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slatewarm-200">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-forest-900">${escapeHtml(cg.name)}</h3>
+                <span class="text-xs text-slatewarm-700">${escapeHtml(cg.location)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-bold">${countLabel}</span>
+                ${cg.avgScore !== null ? `<span class="px-2 py-0.5 rounded-full bg-gold-100 text-amber-900 text-xs font-bold">Avg ${cg.avgScore.toFixed(2)} / 5</span>` : ''}
               </div>
-
-              <!-- 3-Metric Pill Row -->
-              <div class="grid grid-cols-3 gap-2 mt-3.5 text-center">
-                <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
-                  <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Signal</span>
-                  <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${r.phoneSignal} / 5</span>
-                </div>
-                <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
-                  <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Privacy</span>
-                  <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${r.privacy} / 5</span>
-                </div>
-                <div class="bg-white rounded-xl p-2 border border-slatewarm-200/70">
-                  <span class="block text-[10px] font-semibold text-slatewarm-700 uppercase">Bath Prox</span>
-                  <span class="text-xs sm:text-sm font-extrabold text-slatewarm-900">${proximity} / 5 <span class="text-[10px] font-normal text-slatewarm-700">(d:${r.bathroomDistance})</span></span>
-                </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="add-for-campground" data-campground="${escapeHtml(cg.name)}" class="px-3 py-1.5 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold transition">
+                  + Add Review
+                </button>
+                <a href="#campgroundLinksSection" class="text-xs font-semibold text-slatewarm-700 hover:text-forest-700 px-2 py-1.5 rounded-lg hover:bg-slatewarm-100 transition">
+                  ↑ Campgrounds
+                </a>
               </div>
-
-              ${r.notes ? `<p class="text-xs text-slatewarm-800 mt-3 leading-relaxed bg-white/80 rounded-xl p-2.5 border border-slatewarm-200/60">${escapeHtml(r.notes)}</p>` : ''}
             </div>
 
-            ${badges.length > 0 ? `
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                ${badges.map(b => `<span class="px-2 py-0.5 rounded-md bg-forest-50 text-forest-800 border border-forest-200/70 text-[11px] font-semibold">${escapeHtml(b)}</span>`).join('')}
+            ${matchingReviews.length > 0 ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${matchingReviews.map(renderReviewCardHtml).join('')}
               </div>
-            ` : ''}
-          </article>
+            ` : `
+              <div class="rounded-2xl border border-dashed border-slatewarm-300 bg-slatewarm-50/60 px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm text-slatewarm-700">No site reviews logged for <strong>${escapeHtml(cg.name)}</strong> yet.</p>
+                <button type="button" data-action="add-for-campground" data-campground="${escapeHtml(cg.name)}" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition">
+                  Be the first to review
+                </button>
+              </div>
+            `}
+          </div>
         `;
       }).join('');
     }
 
-    // Event delegation for XSS-safe Edit & Delete actions
+    // Event delegation for XSS-safe Edit, Delete, and Add-for-Campground actions
     document.getElementById('reviewsContainer').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
+      if (action === 'add-for-campground') {
+        const cgName = btn.dataset.campground;
+        if (cgName) selectCampgroundInForm(cgName);
+        return;
+      }
       const id = btn.dataset.id;
       if (!id) return;
 
