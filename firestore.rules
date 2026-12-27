@@ -9,7 +9,7 @@ rules_version = '2';
 // Collection: /artifacts/burns-camping/public/data/campsite_reviews
 // Document ID: {reviewId} (client-generated or Firestore auto-ID)
 // Access: Public read (get and list); signed-in non-anonymous owner write/delete
-// Fields (ALL 16 fields required; no additional fields permitted):
+// Fields (ALL 17 fields required; no additional fields permitted):
 //   - ownerUid: string (required, 1..128 chars, must equal request.auth.uid, IMMUTABLE)
 //   - authorName: string (required, 1..80 chars) - public display name of reviewer
 //   - campground: string (required, 1..120 chars) - campground name
@@ -22,6 +22,7 @@ rules_version = '2';
 //   - paddleLaunch: bool (required) - whether paddle launch is accessible
 //   - waterClose: bool (required) - whether water access is close
 //   - shadeLevel: bool (required) - whether site has good shade
+//   - waterfront: bool (required) - whether site is waterfront
 //   - coffeeMinutes: int | null (required key; null OR int 0..300) - minutes to coffee
 //   - notes: string (required, 0..1000 chars) - free-text campsite review notes
 //   - createdAt: int (required, > 0, IMMUTABLE) - creation timestamp in epoch ms
@@ -117,6 +118,7 @@ service cloud.firestore {
         'paddleLaunch',
         'waterClose',
         'shadeLevel',
+        'waterfront',
         'coffeeMinutes',
         'notes',
         'createdAt',
@@ -138,6 +140,7 @@ service cloud.firestore {
              data.paddleLaunch is bool &&
              data.waterClose is bool &&
              data.shadeLevel is bool &&
+             data.waterfront is bool &&
              (data.coffeeMinutes == null || validIntRange(data.coffeeMinutes, 0, 300)) &&
              validStringLength(data.notes, 0, 1000) &&
              data.createdAt is int && data.createdAt > 0 &&
