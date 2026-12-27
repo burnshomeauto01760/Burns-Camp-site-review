@@ -244,6 +244,7 @@
           <div id="userProfilePill" class="hidden items-center gap-2 bg-white/15 border border-white/25 rounded-xl px-3 py-1.5">
             <img id="userAvatar" src="" alt="" class="w-6 h-6 rounded-full hidden object-cover border border-white/40">
             <span id="userDisplayName" class="text-xs font-bold text-white max-w-[140px] truncate"></span>
+            <span id="ownerRoleBadge" class="hidden px-1.5 py-0.5 rounded bg-gold-500 text-forest-950 text-[10px] font-extrabold">Owner</span>
             <button type="button" id="signOutBtn" class="text-[11px] font-semibold text-forest-100 hover:text-white underline ml-1">
               Sign out
             </button>
@@ -275,6 +276,22 @@
     <!-- TAB 1: SITE REVIEW FORM & LOG -->
     <div id="tabPanelReviews" class="space-y-10">
 
+      <!-- Site Owner Email Verification Banner (Only visible for unverified burnshomeauto@gmail.com) -->
+      <div id="ownerVerifyBanner" class="hidden rounded-2xl bg-gold-50 border border-gold-400/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="text-xs text-amber-900 leading-relaxed">
+          <p class="font-extrabold">Site Owner: Verify your email to unlock Delete permissions</p>
+          <p class="mt-0.5">Firestore requires <strong>burnshomeauto@gmail.com</strong> to be verified before allowing review deletions. Click "Send Verification Email", open the link in Gmail, then click "I've Verified".</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="sendOwnerVerifyBtn" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+            Send Verification Email
+          </button>
+          <button type="button" id="refreshOwnerVerifyBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slatewarm-50 border border-gold-500/50 text-amber-900 text-xs font-bold transition">
+            I've Verified — Refresh
+          </button>
+        </div>
+      </div>
+
       <!-- Review Form + Live Score Preview Grid -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
 
@@ -299,7 +316,7 @@
           <div id="authNoticeBanner" class="hidden rounded-2xl bg-forest-50 border border-forest-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="text-xs text-forest-900 leading-relaxed">
               <p class="font-bold">Sign in with your email to add or edit reviews</p>
-              <p class="text-forest-800 mt-0.5">Anyone with the link can view live reviews. Sign in or create an account so your reviews are saved under your name and only you can edit or delete them.</p>
+              <p class="text-forest-800 mt-0.5">Anyone with the link can view live reviews. Sign in or create an account to add reviews and edit your own entries (only the site owner can delete reviews).</p>
             </div>
             <button type="button" id="bannerEmailSignInBtn" class="shrink-0 px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
               Email Sign In
@@ -768,6 +785,7 @@
       createUserWithEmailAndPassword,
       updateProfile,
       sendPasswordResetEmail,
+      sendEmailVerification,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -788,6 +806,7 @@
     // Firebase Project Configuration (burns-camping)
     // ==========================================
     const APP_ID = 'burns-camping';
+    const SITE_OWNER_EMAIL = 'burnshomeauto@gmail.com';
     const STORAGE_KEY = 'burns_camping_reviews_v2';
     const LEGACY_STORAGE_KEY = 'ne_campsite_reviews_v1';
     const PENDING_QUEUE_KEY = 'burns_camping_pending_queue_v1';
@@ -1203,11 +1222,29 @@
       return JSON.parse(jsonReady);
     }
 
+    function isCurrentUserSiteOwner() {
+      return Boolean(
+        currentUser &&
+        (currentUser.email || '').toLowerCase() === SITE_OWNER_EMAIL &&
+        currentUser.emailVerified
+      );
+    }
+
+    function isCurrentUserUnverifiedOwner() {
+      return Boolean(
+        currentUser &&
+        (currentUser.email || '').toLowerCase() === SITE_OWNER_EMAIL &&
+        !currentUser.emailVerified
+      );
+    }
+
     function updateAuthUI() {
       const emailSignInBtn = document.getElementById('emailSignInBtn');
       const profilePill = document.getElementById('userProfilePill');
       const avatar = document.getElementById('userAvatar');
       const displayNameEl = document.getElementById('userDisplayName');
+      const ownerBadge = document.getElementById('ownerRoleBadge');
+      const ownerVerifyBanner = document.getElementById('ownerVerifyBanner');
       const authBanner = document.getElementById('authNoticeBanner');
       const authorInput = document.getElementById('authorNameInput');
 
@@ -1215,6 +1252,8 @@
         emailSignInBtn.classList.add('hidden');
         profilePill.classList.add('hidden');
         profilePill.classList.remove('flex');
+        ownerBadge.classList.add('hidden');
+        ownerVerifyBanner.classList.add('hidden');
         authBanner.classList.add('hidden');
         if (!authorInput.value.trim()) authorInput.value = 'Local Camper';
         return;
@@ -1225,6 +1264,17 @@
         profilePill.classList.remove('hidden');
         profilePill.classList.add('flex');
         authBanner.classList.add('hidden');
+
+        if (isCurrentUserSiteOwner()) {
+          ownerBadge.classList.remove('hidden');
+          ownerVerifyBanner.classList.add('hidden');
+        } else if (isCurrentUserUnverifiedOwner()) {
+          ownerBadge.classList.add('hidden');
+          ownerVerifyBanner.classList.remove('hidden');
+        } else {
+          ownerBadge.classList.add('hidden');
+          ownerVerifyBanner.classList.add('hidden');
+        }
 
         const name = currentUser.displayName || currentUser.email || 'Signed-in Camper';
         displayNameEl.textContent = name;
@@ -1241,6 +1291,8 @@
         emailSignInBtn.classList.remove('hidden');
         profilePill.classList.add('hidden');
         profilePill.classList.remove('flex');
+        ownerBadge.classList.add('hidden');
+        ownerVerifyBanner.classList.add('hidden');
         authBanner.classList.remove('hidden');
       }
 
@@ -1330,11 +1382,20 @@
           }
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(cred.user, { displayName: displayName.slice(0, 80) });
+          try {
+            await sendEmailVerification(cred.user);
+          } catch (verifyErr) {
+            console.warn('Could not send verification email automatically:', verifyErr);
+          }
           currentUser = cred.user;
           document.getElementById('authorNameInput').value = displayName.slice(0, 80);
           closeEmailAuthModal();
           updateAuthUI();
-          showToast(`Welcome, ${displayName}! You can now add and edit reviews.`);
+          showToast(
+            email.toLowerCase() === SITE_OWNER_EMAIL
+              ? `Welcome, ${displayName}! Check ${email} for your verification link to unlock owner delete permissions.`
+              : `Welcome, ${displayName}! You can now add and edit your reviews.`
+          );
         } else {
           await signInWithEmailAndPassword(auth, email, password);
           closeEmailAuthModal();
@@ -1676,7 +1737,10 @@
     async function removeReviewRecord(reviewId) {
       if (isCloudConfigured && db) {
         if (!currentUser) {
-          throw new Error('Please sign in with your email to delete your review.');
+          throw new Error('Please sign in with your email.');
+        }
+        if (!isCurrentUserSiteOwner()) {
+          throw new Error('Only the verified site owner can delete reviews.');
         }
         if (!navigator.onLine) {
           enqueueOfflineOperation({ id: reviewId, type: 'delete' });
@@ -2375,7 +2439,8 @@
         badges.push(`☕ ${r.coffeeMinutes}m`);
       }
 
-      const isOwner = !isCloudConfigured || (currentUser && r.ownerUid === currentUser.uid);
+      const isAuthor = !isCloudConfigured || (currentUser && r.ownerUid === currentUser.uid);
+      const canDelete = !isCloudConfigured || isCurrentUserSiteOwner();
       const wasEdited = r.updatedAt && r.createdAt && r.updatedAt > r.createdAt + 2000;
       const authorLabel = r.authorName ? `By ${r.authorName}` : 'By Camper';
 
@@ -2391,7 +2456,7 @@
                 </div>
                 <p class="text-xs text-slatewarm-700 mt-1 flex flex-wrap items-center gap-1.5">
                   <span class="font-semibold text-forest-800">${escapeHtml(authorLabel)}</span>
-                  ${isOwner && isCloudConfigured ? '<span class="px-1.5 py-0.5 rounded bg-forest-100 text-forest-800 text-[10px] font-bold">You</span>' : ''}
+                  ${isAuthor && isCloudConfigured ? '<span class="px-1.5 py-0.5 rounded bg-forest-100 text-forest-800 text-[10px] font-bold">You</span>' : ''}
                   <span>•</span>
                   <span>${r.dateVisited ? `Visited ${escapeHtml(r.dateVisited)}` : 'Saved Review'}</span>
                   ${wasEdited ? '<span class="italic text-slatewarm-700">(edited)</span>' : ''}
@@ -2403,13 +2468,15 @@
                   <span class="text-lg font-black text-forest-800">${overall.toFixed(2)}</span>
                   <span class="block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tierStyle}">${tier}</span>
                 </div>
-                ${isOwner ? `
+                ${isAuthor ? `
                   <button type="button" data-action="edit" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-forest-700 hover:bg-forest-50 transition" title="Edit Your Review">
                     <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                   </button>
-                  <button type="button" data-action="delete" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Your Review">
+                ` : ''}
+                ${canDelete ? `
+                  <button type="button" data-action="delete" data-id="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-slatewarm-700 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete Review (Site Owner Only)">
                     <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
@@ -2934,6 +3001,33 @@
     document.getElementById('emailAuthForm').addEventListener('submit', handleEmailAuthSubmit);
     document.getElementById('forgotPasswordBtn').addEventListener('click', handleForgotPassword);
     document.getElementById('signOutBtn').addEventListener('click', handleSignOut);
+    document.getElementById('sendOwnerVerifyBtn').addEventListener('click', async () => {
+      if (!currentUser) return;
+      try {
+        await sendEmailVerification(currentUser);
+        showToast(`Verification email sent to ${currentUser.email}! Check your inbox.`);
+      } catch (err) {
+        console.error('Send verification error:', err);
+        showToast(formatFirebaseError(err), true);
+      }
+    });
+    document.getElementById('refreshOwnerVerifyBtn').addEventListener('click', async () => {
+      if (!currentUser) return;
+      try {
+        await currentUser.reload();
+        await currentUser.getIdToken(true);
+        currentUser = auth.currentUser;
+        updateAuthUI();
+        if (isCurrentUserSiteOwner()) {
+          showToast('Email verified! Site Owner delete permissions unlocked.');
+        } else {
+          showToast('Not verified yet — click the link in your Gmail inbox first, then try again.', true);
+        }
+      } catch (err) {
+        console.error('Reload user error:', err);
+        showToast(formatFirebaseError(err), true);
+      }
+    });
     document.getElementById('logExportBtn').addEventListener('click', exportToCSV);
 
     document.getElementById('cancelEditBtn').addEventListener('click', () => {
