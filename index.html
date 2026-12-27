@@ -225,12 +225,19 @@
           </p>
         </div>
 
-        <!-- Header Actions: Cloud Status, Auth, CSV Export -->
+        <!-- Header Actions: Cloud Status, Suggest Change, Auth -->
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
           <button type="button" id="syncStatusPill" title="View or configure Firebase cloud sync" class="px-3 py-2 rounded-xl bg-forest-900/70 hover:bg-forest-900 border border-forest-600 text-forest-100 text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
             <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="syncStatusText">Connecting...</span>
           </button>
+
+          <a href="mailto:burnshomeauto@gmail.com?subject=%5BApp%20Suggestion%5D%20Burns%20Camping%20Review%20%E2%80%94%20Suggested%20Site%20Change&amp;body=Hi%2C%0A%0AHere%20is%20my%20suggested%20change%20for%20the%20Burns%20Camping%20Review%20app%3A%0A%0A" title="Email a suggested change for the Burns Camping Review app" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8l4-4h10a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span>Suggested Site Change</span>
+          </a>
 
           <!-- Signed-out Email Sign-In Button -->
           <button type="button" id="emailSignInBtn" class="px-4 py-2 rounded-xl bg-white hover:bg-slatewarm-100 text-slatewarm-900 text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
