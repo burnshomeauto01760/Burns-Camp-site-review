@@ -8,7 +8,7 @@ rules_version = '2';
 //
 // Collection: /artifacts/burns-camping/public/data/campsite_reviews
 // Document ID: {reviewId} (client-generated or Firestore auto-ID)
-// Access: Public read (get and list); signed-in non-anonymous owner write/delete
+// Access: Public read; signed-in non-anonymous users can create & edit their own reviews; only verified site owner (burnshomeauto@gmail.com) can delete reviews
 // Fields (ALL 18 fields required; no additional fields permitted):
 //   - ownerUid: string (required, 1..128 chars, must equal request.auth.uid, IMMUTABLE)
 //   - authorName: string (required, 1..80 chars) - public display name of reviewer
@@ -49,6 +49,15 @@ service cloud.firestore {
              'firebase' in request.auth.token &&
              'sign_in_provider' in request.auth.token.firebase &&
              request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Check if the user is the verified site owner
+    function isSiteOwner() {
+      return isSignedInNonAnonymous() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email == 'burnshomeauto@gmail.com' &&
+             request.auth.token.email_verified == true;
     }
 
     // Check if the authenticated non-anonymous user owns the existing document
@@ -171,7 +180,7 @@ service cloud.firestore {
                        request.resource.data.createdAt == resource.data.createdAt &&
                        isValidCampsiteReview(request.resource.data);
 
-      allow delete: if isDocOwner();
+      allow delete: if isSiteOwner();
     }
 
     // ===============================================================
