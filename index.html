@@ -521,63 +521,72 @@
       </section>
 
       <!-- Campground Quick-Links Directory (Directly Underneath New Review Form) -->
-      <section id="campgroundLinksSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-6 space-y-4 scroll-mt-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slatewarm-100 pb-3.5">
+      <section id="campgroundLinksSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5 scroll-mt-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slatewarm-100 pb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slatewarm-900">Campground Review Links</h2>
-            <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">Select any campground below to jump straight to all of its site reviews</p>
-          </div>
-          <span id="campgroundLinksCount" class="self-start sm:self-auto px-2.5 py-1 rounded-full bg-forest-50 border border-forest-200 text-forest-800 text-xs font-bold">10 Campgrounds</span>
-        </div>
-        <nav id="campgroundQuickLinks" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Campground Review Quick Links"></nav>
-      </section>
-
-      <!-- Saved Reviews Log Section (Grouped by Campground) -->
-      <section id="savedLogSection" class="bg-white rounded-3xl shadow-sm border border-slatewarm-200 p-5 sm:p-7 space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slatewarm-100 pb-5">
-          <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Saved Campsite Reviews</h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-lg sm:text-xl font-bold text-slatewarm-900">Campground Reviews</h2>
               <span id="logTotalBadge" class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-extrabold">0 Sites</span>
+              <span id="campgroundLinksCount" class="px-2.5 py-0.5 rounded-full bg-slatewarm-100 text-slatewarm-700 text-xs font-bold">10 Campgrounds</span>
             </div>
-            <p class="text-xs sm:text-sm text-slatewarm-700 mt-0.5">
-              <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
+            <p class="text-xs sm:text-sm text-slatewarm-700 mt-1">
+              Click any campground link below to view its site reviews • <span id="syncAccountLabel" class="text-forest-800 font-medium">Connecting to real-time database...</span>
             </p>
           </div>
 
-          <!-- Filter & Export Controls -->
-          <div class="flex flex-wrap items-center gap-2.5">
-            <select id="filterCampground" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2 text-xs sm:text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
-              <option value="ALL">All Campgrounds</option>
-            </select>
-
-            <select id="filterTier" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-2 text-xs sm:text-sm font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
-              <option value="ALL">All Tiers</option>
-              <option value="Top Pick">Top Pick (≥ 4.0)</option>
-              <option value="Solid">Solid (3.0–3.99)</option>
-              <option value="Fair">Fair (&lt; 3.0)</option>
-            </select>
-
-            <button type="button" id="logExportBtn" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="logExportBtn" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
               </svg>
               <span>Export CSV</span>
             </button>
-
             <button type="button" id="seedDefaultsBtn" class="px-3 py-2 rounded-xl border border-slatewarm-300 hover:bg-slatewarm-100 text-slatewarm-700 text-xs font-semibold transition" title="Add the 6 starter spreadsheet site reviews under your account">
               Seed Starter 6
             </button>
           </div>
         </div>
 
-        <!-- Reviews Grouped by Campground -->
-        <div id="reviewsContainer" class="space-y-8"></div>
+        <nav id="campgroundQuickLinks" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Campground Review Links"></nav>
 
-        <!-- Empty State -->
-        <div id="emptyState" class="hidden text-center py-12 px-4 bg-slatewarm-50 rounded-2xl border border-dashed border-slatewarm-300">
-          <p class="text-base font-bold text-slatewarm-900">No matching site reviews found</p>
-          <p class="text-sm text-slatewarm-700 mt-1">Adjust your filters, sign in to add a new review above, or click "Seed Starter 6".</p>
+        <!-- Selected Campground Reviews Drawer (Shown ONLY when a campground link is clicked) -->
+        <div id="savedLogSection" class="hidden pt-5 border-t border-slatewarm-200 space-y-5 scroll-mt-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="selectedCampgroundTitle" class="text-lg sm:text-xl font-extrabold text-forest-900">Campground</h3>
+                <span id="selectedCampgroundMeta" class="text-xs text-slatewarm-700"></span>
+                <span id="selectedCampgroundCountBadge" class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-bold"></span>
+                <span id="selectedCampgroundAvgBadge" class="hidden px-2.5 py-0.5 rounded-full bg-gold-100 text-amber-900 text-xs font-bold"></span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filterTier" class="rounded-xl border border-slatewarm-300 bg-slatewarm-50 px-3 py-1.5 text-xs font-medium text-slatewarm-900 focus:outline-none focus:ring-2 focus:ring-forest-600">
+                <option value="ALL">All Tiers</option>
+                <option value="Top Pick">Top Pick (≥ 4.0)</option>
+                <option value="Solid">Solid (3.0–3.99)</option>
+                <option value="Fair">Fair (&lt; 3.0)</option>
+              </select>
+
+              <button type="button" id="selectedAddReviewBtn" class="px-3 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold shadow-sm transition">
+                + Add Review
+              </button>
+
+              <button type="button" id="closeCampgroundReviewsBtn" class="px-3 py-1.5 rounded-xl bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-800 text-xs font-semibold transition">
+                Close
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Campground Reviews Grid -->
+          <div id="reviewsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- Empty State for Selected Campground -->
+          <div id="emptyState" class="hidden text-center py-10 px-4 bg-slatewarm-50 rounded-2xl border border-dashed border-slatewarm-300 space-y-2">
+            <p id="emptyStateTitle" class="text-base font-bold text-slatewarm-900">No site reviews yet</p>
+            <p id="emptyStateBody" class="text-sm text-slatewarm-700">Be the first to log a review for this campground using the form above.</p>
+          </div>
         </div>
       </section>
 
@@ -932,6 +941,7 @@
     let currentBathroom = 1;
     let editingReviewId = null;
     let editingReviewCreatedAt = null;
+    let selectedCampgroundName = null;
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -1554,7 +1564,7 @@
     }
 
     function refreshAllViews() {
-      populateCampgroundFilter();
+      syncSelectedCampgroundFromHash();
       renderCampgroundQuickLinks();
       renderReviewsList();
       renderLocationBreakdown();
@@ -1922,6 +1932,39 @@
       document.getElementById('siteNumberInput').focus();
     }
 
+    function syncSelectedCampgroundFromHash() {
+      if (selectedCampgroundName) return;
+      const hash = window.location.hash ? window.location.hash.slice(1) : '';
+      if (!hash.startsWith('cg-')) return;
+      const match = getOrderedCampgroundsWithMeta().find(cg => cg.slug === hash);
+      if (match) {
+        selectedCampgroundName = match.name;
+      }
+    }
+
+    function openCampgroundReviews(campgroundName, shouldScroll = true) {
+      selectedCampgroundName = campgroundName;
+      document.getElementById('filterTier').value = 'ALL';
+      renderCampgroundQuickLinks();
+      renderReviewsList();
+      const slug = slugifyCampground(campgroundName);
+      history.replaceState(null, '', '#' + slug);
+      if (shouldScroll) {
+        const panel = document.getElementById('savedLogSection');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closeCampgroundReviews() {
+      selectedCampgroundName = null;
+      document.getElementById('filterTier').value = 'ALL';
+      renderCampgroundQuickLinks();
+      renderReviewsList();
+      if (window.location.hash && window.location.hash.startsWith('#cg-')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+
     function renderCampgroundQuickLinks() {
       const wrap = document.getElementById('campgroundQuickLinks');
       const countBadge = document.getElementById('campgroundLinksCount');
@@ -1934,21 +1977,42 @@
 
       wrap.innerHTML = campgrounds.map(cg => {
         const hasReviews = cg.reviewCount > 0;
-        const cardStyle = hasReviews
-          ? 'border-forest-200 bg-forest-50/60 hover:bg-forest-100/80 hover:border-forest-400'
-          : 'border-slatewarm-200 bg-slatewarm-50/70 hover:bg-slatewarm-100 hover:border-slatewarm-300';
-        const pillStyle = hasReviews
-          ? 'bg-forest-700 text-white'
-          : 'bg-slatewarm-200 text-slatewarm-700';
+        const isSelected = selectedCampgroundName && selectedCampgroundName.toLowerCase() === cg.name.toLowerCase();
+
+        let cardStyle;
+        let titleStyle;
+        let subStyle;
+        let pillStyle;
+        let scoreStyle;
+
+        if (isSelected) {
+          cardStyle = 'border-forest-800 bg-forest-700 text-white shadow-md ring-2 ring-forest-600/30';
+          titleStyle = 'text-white';
+          subStyle = 'text-forest-100';
+          pillStyle = 'bg-white text-forest-900';
+          scoreStyle = 'bg-forest-800 border-forest-600 text-gold-400';
+        } else if (hasReviews) {
+          cardStyle = 'border-forest-200 bg-forest-50/60 hover:bg-forest-100/80 hover:border-forest-400';
+          titleStyle = 'text-forest-900 group-hover:text-forest-700';
+          subStyle = 'text-slatewarm-700';
+          pillStyle = 'bg-forest-700 text-white';
+          scoreStyle = 'bg-white border-forest-200 text-forest-800';
+        } else {
+          cardStyle = 'border-slatewarm-200 bg-slatewarm-50/70 hover:bg-slatewarm-100 hover:border-slatewarm-300';
+          titleStyle = 'text-slatewarm-900 group-hover:text-forest-700';
+          subStyle = 'text-slatewarm-700';
+          pillStyle = 'bg-slatewarm-200 text-slatewarm-700';
+          scoreStyle = 'bg-white border-slatewarm-200 text-slatewarm-800';
+        }
 
         return `
-          <a href="#${escapeHtml(cg.slug)}" data-jump-campground="${escapeHtml(cg.name)}" class="group rounded-2xl border ${cardStyle} px-4 py-3 transition flex items-center justify-between gap-3">
+          <a href="#${escapeHtml(cg.slug)}" data-jump-campground="${escapeHtml(cg.name)}" aria-expanded="${isSelected ? 'true' : 'false'}" class="group rounded-2xl border ${cardStyle} px-4 py-3 transition flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-sm font-extrabold text-forest-900 group-hover:text-forest-700 truncate">${escapeHtml(cg.name)}</div>
-              <div class="text-[11px] text-slatewarm-700 truncate">${escapeHtml(cg.location)}</div>
+              <div class="text-sm font-extrabold ${titleStyle} truncate">${escapeHtml(cg.name)}</div>
+              <div class="text-[11px] ${subStyle} truncate">${escapeHtml(cg.location)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${cg.avgScore !== null ? `<span class="px-2 py-0.5 rounded-lg bg-white border border-forest-200 text-forest-800 text-[11px] font-extrabold">★ ${cg.avgScore.toFixed(2)}</span>` : ''}
+              ${cg.avgScore !== null ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold ${scoreStyle}">★ ${cg.avgScore.toFixed(2)}</span>` : ''}
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pillStyle}">${cg.reviewCount} ${cg.reviewCount === 1 ? 'review' : 'reviews'}</span>
             </div>
           </a>
@@ -1959,48 +2023,14 @@
     document.getElementById('campgroundQuickLinks').addEventListener('click', (e) => {
       const link = e.target.closest('a[data-jump-campground]');
       if (!link) return;
+      e.preventDefault();
       const cgName = link.dataset.jumpCampground;
-      const slug = slugifyCampground(cgName);
-
-      // Ensure filters don't hide the clicked campground section
-      const cgFilterEl = document.getElementById('filterCampground');
-      const tierFilterEl = document.getElementById('filterTier');
-      let needsRerender = false;
-      if (cgFilterEl.value !== 'ALL' && cgFilterEl.value !== cgName) {
-        cgFilterEl.value = 'ALL';
-        needsRerender = true;
-      }
-      if (tierFilterEl.value !== 'ALL') {
-        tierFilterEl.value = 'ALL';
-        needsRerender = true;
-      }
-      if (needsRerender) {
-        renderReviewsList();
-      }
-
-      const targetEl = document.getElementById(slug);
-      if (targetEl) {
-        e.preventDefault();
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        history.replaceState(null, '', '#' + slug);
+      if (selectedCampgroundName && selectedCampgroundName.toLowerCase() === cgName.toLowerCase()) {
+        closeCampgroundReviews();
+      } else {
+        openCampgroundReviews(cgName, true);
       }
     });
-
-    function populateCampgroundFilter() {
-      const filterSelect = document.getElementById('filterCampground');
-      const prevVal = filterSelect.value;
-      const names = Array.from(new Set([
-        ...CAMPGROUND_DATA.map(c => c.name),
-        ...reviews.map(r => r.campground).filter(Boolean)
-      ])).sort();
-
-      filterSelect.innerHTML = '<option value="ALL">All Campgrounds</option>' +
-        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-
-      if ([...filterSelect.options].some(o => o.value === prevVal)) {
-        filterSelect.value = prevVal;
-      }
-    }
 
     function renderReviewCardHtml(r) {
       const { proximity, overall, tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
@@ -2090,70 +2120,68 @@
     }
 
     function renderReviewsList() {
+      const logSection = document.getElementById('savedLogSection');
       const container = document.getElementById('reviewsContainer');
       const emptyState = document.getElementById('emptyState');
-      const cgFilter = document.getElementById('filterCampground').value;
       const tierFilter = document.getElementById('filterTier').value;
 
       document.getElementById('logTotalBadge').textContent = `${reviews.length} Site${reviews.length === 1 ? '' : 's'}`;
 
-      const campgrounds = getOrderedCampgroundsWithMeta().filter(
-        cg => cgFilter === 'ALL' || cg.name === cgFilter
-      );
-
-      const groups = campgrounds.map(cg => {
-        const matchingReviews = reviews.filter(r => {
-          if (typeof r.campground !== 'string' || r.campground.toLowerCase() !== cg.name.toLowerCase()) return false;
-          if (tierFilter === 'ALL') return true;
-          const { tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
-          return tier === tierFilter;
-        });
-        return { cg, matchingReviews };
-      }).filter(g => tierFilter === 'ALL' || g.matchingReviews.length > 0);
-
-      if (groups.length === 0) {
+      // Show reviews ONLY when a campground link is selected
+      if (!selectedCampgroundName) {
+        logSection.classList.add('hidden');
         container.innerHTML = '';
+        emptyState.classList.add('hidden');
+        return;
+      }
+
+      const allCampgrounds = getOrderedCampgroundsWithMeta();
+      const cg = allCampgrounds.find(
+        c => c.name.toLowerCase() === selectedCampgroundName.toLowerCase()
+      ) || {
+        name: selectedCampgroundName,
+        location: 'Custom Campground',
+        reviewCount: 0,
+        avgScore: null
+      };
+
+      logSection.classList.remove('hidden');
+      document.getElementById('selectedCampgroundTitle').textContent = cg.name;
+      document.getElementById('selectedCampgroundMeta').textContent = cg.location;
+      document.getElementById('selectedCampgroundCountBadge').textContent =
+        `${cg.reviewCount} ${cg.reviewCount === 1 ? 'Review' : 'Reviews'}`;
+
+      const avgBadge = document.getElementById('selectedCampgroundAvgBadge');
+      if (cg.avgScore !== null) {
+        avgBadge.textContent = `Avg ${cg.avgScore.toFixed(2)} / 5`;
+        avgBadge.classList.remove('hidden');
+      } else {
+        avgBadge.classList.add('hidden');
+      }
+
+      const matchingReviews = reviews.filter(r => {
+        if (typeof r.campground !== 'string' || r.campground.toLowerCase() !== cg.name.toLowerCase()) return false;
+        if (tierFilter === 'ALL') return true;
+        const { tier } = calculateScoreMetrics(r.phoneSignal, r.privacy, r.bathroomDistance);
+        return tier === tierFilter;
+      });
+
+      if (matchingReviews.length === 0) {
+        container.innerHTML = '';
+        document.getElementById('emptyStateTitle').textContent =
+          tierFilter === 'ALL'
+            ? `No site reviews for ${cg.name} yet`
+            : `No "${tierFilter}" reviews for ${cg.name}`;
+        document.getElementById('emptyStateBody').textContent =
+          tierFilter === 'ALL'
+            ? 'Click "+ Add Review" above to log the first campsite review for this campground.'
+            : 'Try switching the tier filter to "All Tiers".';
         emptyState.classList.remove('hidden');
         return;
       }
 
       emptyState.classList.add('hidden');
-      container.innerHTML = groups.map(({ cg, matchingReviews }) => {
-        const countLabel = `${matchingReviews.length} ${matchingReviews.length === 1 ? 'Review' : 'Reviews'}`;
-        return `
-          <div id="${escapeHtml(cg.slug)}" class="scroll-mt-6 space-y-3.5 pt-2 first:pt-0">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slatewarm-200">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-base sm:text-lg font-extrabold text-forest-900">${escapeHtml(cg.name)}</h3>
-                <span class="text-xs text-slatewarm-700">${escapeHtml(cg.location)}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-xs font-bold">${countLabel}</span>
-                ${cg.avgScore !== null ? `<span class="px-2 py-0.5 rounded-full bg-gold-100 text-amber-900 text-xs font-bold">Avg ${cg.avgScore.toFixed(2)} / 5</span>` : ''}
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" data-action="add-for-campground" data-campground="${escapeHtml(cg.name)}" class="px-3 py-1.5 rounded-xl bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 text-xs font-bold transition">
-                  + Add Review
-                </button>
-                <a href="#campgroundLinksSection" class="text-xs font-semibold text-slatewarm-700 hover:text-forest-700 px-2 py-1.5 rounded-lg hover:bg-slatewarm-100 transition">
-                  ↑ Campgrounds
-                </a>
-              </div>
-            </div>
-
-            ${matchingReviews.length > 0 ? `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${matchingReviews.map(renderReviewCardHtml).join('')}
-              </div>
-            ` : `
-              <div class="rounded-2xl border border-dashed border-slatewarm-300 bg-slatewarm-50/60 px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p class="text-xs sm:text-sm text-slatewarm-700">No site reviews logged for <strong>${escapeHtml(cg.name)}</strong> yet.</p>
-                <button type="button" data-action="add-for-campground" data-campground="${escapeHtml(cg.name)}" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold transition">
-                  Be the first to review
-                </button>
-              </div>
-            `}
-          </div>
-        `;
-      }).join('');
+      container.innerHTML = matchingReviews.map(renderReviewCardHtml).join('');
     }
 
     // Event delegation for XSS-safe Edit, Delete, and Add-for-Campground actions
@@ -2667,6 +2695,7 @@
         document.getElementById('siteNumberInput').value = '';
         document.getElementById('notesInput').value = '';
         updateLivePreview();
+        openCampgroundReviews(campgroundName, true);
         showToast(isEdit
           ? `Updated ${campgroundName} Site #${siteNumber}!`
           : `Saved ${campgroundName} Site #${siteNumber}!`
@@ -2679,7 +2708,10 @@
       }
     });
 
-    document.getElementById('filterCampground').addEventListener('change', renderReviewsList);
+    document.getElementById('closeCampgroundReviewsBtn').addEventListener('click', closeCampgroundReviews);
+    document.getElementById('selectedAddReviewBtn').addEventListener('click', () => {
+      if (selectedCampgroundName) selectCampgroundInForm(selectedCampgroundName);
+    });
     document.getElementById('filterTier').addEventListener('change', renderReviewsList);
     document.getElementById('scorecardRegionFilter').addEventListener('change', renderLocationBreakdown);
     document.getElementById('scorecardSortSelect').addEventListener('change', renderLocationBreakdown);
