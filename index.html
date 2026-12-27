@@ -522,6 +522,27 @@
             </div>
           </div>
 
+          <!-- Site Vibe: Mutually Exclusive This-or-That Selection -->
+          <div class="bg-slatewarm-50 rounded-2xl p-4 border border-slatewarm-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-sm font-bold text-slatewarm-900">Site Vibe (Pick One)</span>
+                <p class="text-[11px] text-slatewarm-700 mt-0.5">Choose whether this site is better suited for families or a friends trip.</p>
+              </div>
+              <span id="siteVibeBadge" class="shrink-0 px-2.5 py-1 rounded-lg bg-forest-100 text-forest-800 text-xs font-extrabold">Family Friendly</span>
+            </div>
+            <div id="siteVibeSelector" class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Site Vibe Selection">
+              <button type="button" data-site-vibe="Family Friendly" role="radio" aria-checked="true" class="rating-btn py-3 px-3 rounded-xl border text-sm flex items-center justify-center gap-2 bg-forest-700 border-forest-800 text-white shadow-sm font-bold">
+                <span>👨‍👩‍👧‍👦</span>
+                <span>Family Friendly</span>
+              </button>
+              <button type="button" data-site-vibe="Fun for Friends" role="radio" aria-checked="false" class="rating-btn py-3 px-3 rounded-xl border text-sm flex items-center justify-center gap-2 bg-white border-slatewarm-200 text-slatewarm-900 hover:border-forest-400 font-semibold">
+                <span>🎉</span>
+                <span>Fun for Friends</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Coffee Travel Time, Local Hot Spots & Site Notes -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -1067,6 +1088,7 @@
     let currentPhone = 4;
     let currentPrivacy = 4;
     let currentBathroom = 1;
+    let currentSiteVibe = 'Family Friendly';
     let editingReviewId = null;
     let editingReviewCreatedAt = null;
     let selectedCampgroundName = null;
@@ -1539,6 +1561,7 @@
         waterClose: Boolean(fields.waterClose),
         shadeLevel: Boolean(fields.shadeLevel),
         waterfront: Boolean(fields.waterfront),
+        siteVibe: fields.siteVibe === 'Fun for Friends' ? 'Fun for Friends' : 'Family Friendly',
         coffeeMinutes: Number.isNaN(coffeeVal) ? null : coffeeVal,
         localHotSpots: String(fields.localHotSpots || '').trim().slice(0, 1000),
         notes: String(fields.notes || '').trim().slice(0, 1000),
@@ -2194,6 +2217,23 @@
       const proxPts = 6 - currentBathroom;
       document.getElementById('bathroomDesc').textContent = `${currentBathroom} = ${BATHROOM_LABELS[currentBathroom]} → ${proxPts}/5 Score Pts`;
       document.getElementById('bathroomBadge').textContent = `${currentBathroom} — ${BATHROOM_SHORT_LABELS[currentBathroom]}`;
+      renderSiteVibeButtons();
+    }
+
+    function renderSiteVibeButtons() {
+      const wrap = document.getElementById('siteVibeSelector');
+      if (!wrap) return;
+      wrap.querySelectorAll('button[data-site-vibe]').forEach(btn => {
+        const isSelected = btn.dataset.siteVibe === currentSiteVibe;
+        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        btn.className = `rating-btn py-3 px-3 rounded-xl border text-sm flex items-center justify-center gap-2 ${
+          isSelected
+            ? 'bg-forest-700 border-forest-800 text-white shadow-sm font-bold'
+            : 'bg-white border-slatewarm-200 text-slatewarm-900 hover:border-forest-400 font-semibold'
+        }`;
+      });
+      const badge = document.getElementById('siteVibeBadge');
+      if (badge) badge.textContent = currentSiteVibe;
     }
 
     function updateLivePreview() {
@@ -2230,6 +2270,7 @@
 
       const tagsWrap = document.getElementById('previewTagsContainer');
       const tags = [];
+      tags.push(currentSiteVibe === 'Fun for Friends' ? '🎉 Fun for Friends' : '👨‍👩‍👧‍👦 Family Friendly');
       if (document.getElementById('tagDogFriendly').checked) tags.push('🐾 Dog-Friendly');
       if (document.getElementById('tagPaddleLaunch').checked) tags.push('🛶 Paddle/Kayak');
       if (document.getElementById('tagWaterClose').checked) tags.push('💧 Water Close');
@@ -2287,6 +2328,7 @@
       document.getElementById('tagWaterClose').checked = Boolean(target.waterClose);
       document.getElementById('tagShadeLevel').checked = Boolean(target.shadeLevel);
       document.getElementById('tagWaterfront').checked = Boolean(target.waterfront);
+      currentSiteVibe = target.siteVibe === 'Fun for Friends' ? 'Fun for Friends' : 'Family Friendly';
       document.getElementById('coffeeMinutesInput').value =
         target.coffeeMinutes !== null && target.coffeeMinutes !== undefined ? target.coffeeMinutes : '';
       document.getElementById('localHotSpotsInput').value = target.localHotSpots || '';
@@ -2504,6 +2546,8 @@
           : 'bg-rose-100 text-rose-900 border-rose-200';
 
       const badges = [];
+      if (r.siteVibe === 'Fun for Friends') badges.push('🎉 Fun for Friends');
+      else if (r.siteVibe === 'Family Friendly') badges.push('👨‍👩‍👧‍👦 Family Friendly');
       if (r.dogFriendly) badges.push('🐾 Dogs OK');
       if (r.paddleLaunch) badges.push('🛶 Launch');
       if (r.waterClose) badges.push('💧 Water');
@@ -3003,6 +3047,7 @@
         'Water Close',
         'Shade & Level',
         'Waterfront',
+        'Site Vibe',
         'Coffee Travel (min)',
         'Local Hot Spots',
         'Site Notes'
@@ -3038,6 +3083,7 @@
           r.waterClose ? 'Yes' : 'No',
           r.shadeLevel ? 'Yes' : 'No',
           r.waterfront ? 'Yes' : 'No',
+          r.siteVibe || 'Family Friendly',
           r.coffeeMinutes ?? '',
           r.localHotSpots || '',
           r.notes || ''
@@ -3211,6 +3257,14 @@
     });
     document.getElementById('logExportBtn').addEventListener('click', exportToCSV);
 
+    document.getElementById('siteVibeSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-site-vibe]');
+      if (!btn) return;
+      currentSiteVibe = btn.dataset.siteVibe === 'Fun for Friends' ? 'Fun for Friends' : 'Family Friendly';
+      renderSiteVibeButtons();
+      updateLivePreview();
+    });
+
     document.getElementById('cancelEditBtn').addEventListener('click', () => {
       cancelEditMode();
       document.getElementById('reviewForm').reset();
@@ -3221,6 +3275,7 @@
       currentPhone = 4;
       currentPrivacy = 4;
       currentBathroom = 1;
+      currentSiteVibe = 'Family Friendly';
       renderRatingButtons();
       updateLivePreview();
     });
@@ -3261,6 +3316,7 @@
       currentPhone = 4;
       currentPrivacy = 4;
       currentBathroom = 1;
+      currentSiteVibe = 'Family Friendly';
       renderRatingButtons();
       updateLivePreview();
       showToast('Form cleared.');
@@ -3299,6 +3355,7 @@
         waterClose: document.getElementById('tagWaterClose').checked,
         shadeLevel: document.getElementById('tagShadeLevel').checked,
         waterfront: document.getElementById('tagWaterfront').checked,
+        siteVibe: currentSiteVibe,
         coffeeMinutes: coffeeRaw !== '' ? Number(coffeeRaw) : null,
         localHotSpots: document.getElementById('localHotSpotsInput').value.trim(),
         notes: document.getElementById('notesInput').value.trim()
