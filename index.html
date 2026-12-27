@@ -630,9 +630,9 @@
           </div>
           <div class="flex flex-wrap gap-2 text-xs font-semibold">
             <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">⭐ Site Rating <strong class="text-forest-700">25%</strong></span>
-            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">💰 Value <strong class="text-forest-700">15%</strong></span>
-            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">🐾🛶 Paddling &amp; Dog <strong class="text-forest-700">20%</strong></span>
-            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">📶 Signal <strong class="text-forest-700">20%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">💰 Value <strong class="text-forest-700">20%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">🐾🛶 Paddling &amp; Dog <strong class="text-forest-700">10%</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">📶 Signal <strong class="text-forest-700">25%</strong></span>
             <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">🏕️ Amenities <strong class="text-forest-700">10%</strong></span>
             <span class="px-2.5 py-1 rounded-lg bg-white text-forest-900 border border-forest-200">☕ Coffee <strong class="text-forest-700">10%</strong></span>
           </div>
@@ -683,9 +683,9 @@
                   <th scope="col" class="py-3.5 px-2.5 text-center">Website</th>
                   <th scope="col" class="py-3.5 px-2.5 text-center">Cost</th>
                   <th scope="col" class="py-3.5 px-2.5">Site Rating (25%)</th>
-                  <th scope="col" class="py-3.5 px-2.5">Value (15%)</th>
-                  <th scope="col" class="py-3.5 px-2.5">Paddle/Dog (20%)</th>
-                  <th scope="col" class="py-3.5 px-2.5">Signal (20%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Value (20%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Paddle/Dog (10%)</th>
+                  <th scope="col" class="py-3.5 px-2.5">Signal (25%)</th>
                   <th scope="col" class="py-3.5 px-2.5">Amenity (10%)</th>
                   <th scope="col" class="py-3.5 px-2.5">Coffee (10%)</th>
                   <th scope="col" class="py-3.5 px-3 text-center">Composite</th>
@@ -3072,9 +3072,9 @@
 
         const composite = Number((
           0.25 * avgSiteRating +
-          0.15 * valueScore +
-          0.20 * paddleDogScore +
-          0.20 * signalScore +
+          0.20 * valueScore +
+          0.10 * paddleDogScore +
+          0.25 * signalScore +
           0.10 * amenityScore +
           0.10 * coffeeScore
         ).toFixed(2));
