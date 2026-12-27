@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e3a2f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Burns Camping">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
   <title>Burns Camping Review</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -766,6 +773,9 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
       collection,
       doc,
       setDoc,
@@ -780,6 +790,7 @@
     const APP_ID = 'burns-camping';
     const STORAGE_KEY = 'burns_camping_reviews_v2';
     const LEGACY_STORAGE_KEY = 'ne_campsite_reviews_v1';
+    const PENDING_QUEUE_KEY = 'burns_camping_pending_queue_v1';
     const CUSTOM_FB_KEY = 'burns_camping_firebase_config_v2';
 
     // Populated with your burns-camping Firebase Web App config
@@ -973,6 +984,8 @@
     let isCloudConnected = false;
     let cloudHasDocs = false;
     let hasAutoSeeded = false;
+    let isFlushingQueue = false;
+    let lastCloudSnapshotReviews = [];
     let unsubscribeReviews = null;
 
     // ==========================================
@@ -1231,11 +1244,8 @@
         authBanner.classList.remove('hidden');
       }
 
-      if (isCloudConnected) {
-        const statusDetail = currentUser
-          ? `Live cloud sync active • Signed in as ${currentUser.displayName || currentUser.email}`
-          : 'Live cloud sync active (read-only) • Sign in with your email to add or edit reviews';
-        setSyncStatus('cloud', 'Live Cloud Sync', statusDetail);
+      if (isCloudConnected || isCloudConfigured) {
+        updateConnectivityStatus();
       }
 
       renderReviewsList();
@@ -1406,6 +1416,212 @@
       return collection(db, 'artifacts', APP_ID, 'public', 'data', 'campsite_reviews');
     }
 
+    // ==========================================
+    // Offline Pending Queue & Auto-Sync Helpers
+    // ==========================================
+    function loadPendingQueue() {
+      try {
+        const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not read pending sync queue:', e);
+      }
+      return [];
+    }
+
+    function savePendingQueue(queue) {
+      try {
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(queue));
+      } catch (e) {
+        console.warn('Could not save pending sync queue:', e);
+      }
+    }
+
+    function enqueueOfflineOperation(op) {
+      const queue = loadPendingQueue();
+      const idx = queue.findIndex(item => item.id === op.id);
+
+      if (idx >= 0) {
+        const existing = queue[idx];
+        if (op.type === 'delete') {
+          if (existing.type === 'create') {
+            queue.splice(idx, 1);
+          } else {
+            queue[idx] = { id: op.id, type: 'delete', queuedAt: Date.now() };
+          }
+        } else if (op.type === 'update' && existing.type === 'create') {
+          queue[idx] = { ...op, type: 'create', queuedAt: Date.now() };
+        } else {
+          queue[idx] = { ...op, queuedAt: Date.now() };
+        }
+      } else {
+        queue.push({ ...op, queuedAt: Date.now() });
+      }
+
+      savePendingQueue(queue);
+      updateConnectivityStatus();
+    }
+
+    function removeFromPendingQueue(reviewId) {
+      const queue = loadPendingQueue().filter(item => item.id !== reviewId);
+      savePendingQueue(queue);
+      updateConnectivityStatus();
+    }
+
+    function applyPendingQueueToReviews(baseList) {
+      const queue = loadPendingQueue();
+      if (queue.length === 0) {
+        return baseList.map(r => ({ ...r, _pendingSync: false }));
+      }
+
+      const map = new Map();
+      baseList.forEach(r => map.set(r.id, { ...r, _pendingSync: false }));
+
+      queue.forEach(op => {
+        if (op.type === 'delete') {
+          map.delete(op.id);
+        } else if (op.payload) {
+          map.set(op.id, { id: op.id, ...op.payload, _pendingSync: true });
+        }
+      });
+
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function updateConnectivityStatus() {
+      const pendingCount = loadPendingQueue().length;
+      const online = navigator.onLine;
+
+      if (!isCloudConfigured) {
+        setSyncStatus('local', 'Local Mode (Setup Cloud)', 'Local device storage • Click status pill to configure Firebase');
+        return;
+      }
+
+      if (isFlushingQueue && pendingCount > 0) {
+        setSyncStatus(
+          'connecting',
+          `Syncing ${pendingCount} offline...`,
+          `Uploading ${pendingCount} queued review change${pendingCount === 1 ? '' : 's'} to Cloud Firestore...`
+        );
+        return;
+      }
+
+      if (!online) {
+        const pillText = pendingCount > 0 ? `Offline (${pendingCount} pending)` : 'Offline Mode';
+        const detail = pendingCount > 0
+          ? `Offline • ${pendingCount} review change${pendingCount === 1 ? '' : 's'} queued and will auto-sync when internet returns`
+          : 'Offline • Viewing cached reviews (new reviews will auto-sync when internet returns)';
+        setSyncStatus('local', pillText, detail);
+        return;
+      }
+
+      if (pendingCount > 0) {
+        const detail = currentUser
+          ? `Online • ${pendingCount} pending review${pendingCount === 1 ? '' : 's'} waiting to sync`
+          : `Online • Sign in with your email to finish syncing ${pendingCount} offline review${pendingCount === 1 ? '' : 's'}`;
+        setSyncStatus('connecting', `Syncing (${pendingCount} pending)`, detail);
+        return;
+      }
+
+      if (isCloudConnected) {
+        const statusDetail = currentUser
+          ? `Live cloud sync active • Signed in as ${currentUser.displayName || currentUser.email}`
+          : 'Live cloud sync active (read-only) • Sign in with your email to add or edit reviews';
+        setSyncStatus('cloud', 'Live Cloud Sync', statusDetail);
+      }
+    }
+
+    function withNetworkTimeout(promise, ms = 5000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          setTimeout(() => {
+            const timeoutErr = new Error('Network request timed out while offline or on weak signal.');
+            timeoutErr.code = 'offline-timeout';
+            reject(timeoutErr);
+          }, ms);
+        })
+      ]);
+    }
+
+    function isOfflineLikeError(err) {
+      const code = String(err?.code || '').toLowerCase();
+      const msg = String(err?.message || '').toLowerCase();
+      return (
+        !navigator.onLine ||
+        code === 'offline-timeout' ||
+        code === 'unavailable' ||
+        code === 'deadline-exceeded' ||
+        msg.includes('network') ||
+        msg.includes('offline') ||
+        msg.includes('failed to fetch')
+      );
+    }
+
+    async function flushPendingQueue() {
+      if (isFlushingQueue || !isCloudConfigured || !db || !currentUser || !navigator.onLine) {
+        updateConnectivityStatus();
+        return;
+      }
+      const queue = loadPendingQueue();
+      if (queue.length === 0) {
+        updateConnectivityStatus();
+        return;
+      }
+
+      isFlushingQueue = true;
+      updateConnectivityStatus();
+
+      let syncedCount = 0;
+      const remaining = [];
+
+      for (const op of queue) {
+        try {
+          const ref = doc(getReviewsCollection(), op.id);
+          if (op.type === 'delete') {
+            await withNetworkTimeout(deleteDoc(ref), 8000);
+          } else if (op.type === 'update') {
+            await withNetworkTimeout(updateDoc(ref, op.payload), 8000);
+          } else {
+            await withNetworkTimeout(setDoc(ref, op.payload), 8000);
+          }
+          syncedCount++;
+        } catch (err) {
+          if (isOfflineLikeError(err)) {
+            remaining.push(op);
+          } else if (err?.code === 'not-found' && op.type === 'update') {
+            try {
+              const ref = doc(getReviewsCollection(), op.id);
+              await withNetworkTimeout(setDoc(ref, op.payload), 8000);
+              syncedCount++;
+            } catch (retryErr) {
+              remaining.push(op);
+            }
+          } else if (err?.code === 'not-found' && op.type === 'delete') {
+            syncedCount++;
+          } else {
+            console.error('Failed to sync queued operation:', op, err);
+            showToast(`Could not sync queued review: ${formatFirebaseError(err)}`, true);
+          }
+        }
+      }
+
+      savePendingQueue(remaining);
+      isFlushingQueue = false;
+
+      if (syncedCount > 0) {
+        const base = lastCloudSnapshotReviews.length > 0 ? lastCloudSnapshotReviews : reviews;
+        reviews = applyPendingQueueToReviews(base);
+        saveLocalReviews(reviews);
+        refreshAllViews();
+        showToast(`Synced ${syncedCount} offline review change${syncedCount === 1 ? '' : 's'} to the cloud!`);
+      }
+      updateConnectivityStatus();
+    }
+
     async function saveReviewRecord(reviewId, fields, isEdit) {
       const now = Date.now();
       const createdAt = isEdit && editingReviewCreatedAt ? editingReviewCreatedAt : now;
@@ -1415,11 +1631,35 @@
           throw new Error('Please sign in with your email to save or edit reviews.');
         }
         const payload = buildFirestorePayload(fields, currentUser.uid, createdAt, now);
+
+        if (!navigator.onLine) {
+          enqueueOfflineOperation({ id: reviewId, type: isEdit ? 'update' : 'create', payload });
+          const base = lastCloudSnapshotReviews.length > 0 ? lastCloudSnapshotReviews : reviews;
+          reviews = applyPendingQueueToReviews(base);
+          saveLocalReviews(reviews);
+          refreshAllViews();
+          return { synced: false };
+        }
+
         const ref = doc(getReviewsCollection(), reviewId);
-        if (isEdit) {
-          await updateDoc(ref, payload);
-        } else {
-          await setDoc(ref, payload);
+        try {
+          if (isEdit) {
+            await withNetworkTimeout(updateDoc(ref, payload), 5000);
+          } else {
+            await withNetworkTimeout(setDoc(ref, payload), 5000);
+          }
+          removeFromPendingQueue(reviewId);
+          return { synced: true };
+        } catch (err) {
+          if (isOfflineLikeError(err)) {
+            enqueueOfflineOperation({ id: reviewId, type: isEdit ? 'update' : 'create', payload });
+            const base = lastCloudSnapshotReviews.length > 0 ? lastCloudSnapshotReviews : reviews;
+            reviews = applyPendingQueueToReviews(base);
+            saveLocalReviews(reviews);
+            refreshAllViews();
+            return { synced: false };
+          }
+          throw err;
         }
       } else {
         const payload = buildFirestorePayload(fields, 'local-user', createdAt, now);
@@ -1429,6 +1669,7 @@
         else reviews.unshift(record);
         saveLocalReviews(reviews);
         refreshAllViews();
+        return { synced: false };
       }
     }
 
@@ -1437,12 +1678,35 @@
         if (!currentUser) {
           throw new Error('Please sign in with your email to delete your review.');
         }
+        if (!navigator.onLine) {
+          enqueueOfflineOperation({ id: reviewId, type: 'delete' });
+          const base = lastCloudSnapshotReviews.length > 0 ? lastCloudSnapshotReviews : reviews;
+          reviews = applyPendingQueueToReviews(base);
+          saveLocalReviews(reviews);
+          refreshAllViews();
+          return { synced: false };
+        }
         const ref = doc(getReviewsCollection(), reviewId);
-        await deleteDoc(ref);
+        try {
+          await withNetworkTimeout(deleteDoc(ref), 5000);
+          removeFromPendingQueue(reviewId);
+          return { synced: true };
+        } catch (err) {
+          if (isOfflineLikeError(err)) {
+            enqueueOfflineOperation({ id: reviewId, type: 'delete' });
+            const base = lastCloudSnapshotReviews.length > 0 ? lastCloudSnapshotReviews : reviews;
+            reviews = applyPendingQueueToReviews(base);
+            saveLocalReviews(reviews);
+            refreshAllViews();
+            return { synced: false };
+          }
+          throw err;
+        }
       } else {
         reviews = reviews.filter(r => r.id !== reviewId);
         saveLocalReviews(reviews);
         refreshAllViews();
+        return { synced: false };
       }
     }
 
@@ -1512,8 +1776,8 @@
     }
 
     async function initStorageAndCloud() {
-      // Show previous reviews immediately while connecting to Firestore
-      reviews = getPreviousReviewsForDisplay();
+      // Show cached/previous reviews (plus any offline pending queue) immediately
+      reviews = applyPendingQueueToReviews(getPreviousReviewsForDisplay());
       refreshAllViews();
 
       const fbConfig = resolveFirebaseConfig();
@@ -1530,18 +1794,32 @@
         setSyncStatus('connecting', 'Connecting Cloud...', 'Connecting to Firebase Cloud Firestore...');
         const app = initializeApp(fbConfig);
         auth = getAuth(app);
-        db = getFirestore(app);
 
-        // Observe email sign-in state
+        // Enable persistent IndexedDB offline cache for Firestore (with safe fallback)
+        try {
+          db = initializeFirestore(app, {
+            localCache: persistentLocalCache({
+              tabManager: persistentMultipleTabManager()
+            })
+          });
+        } catch (cacheErr) {
+          console.warn('Persistent Firestore cache unavailable, falling back to default:', cacheErr);
+          db = getFirestore(app);
+        }
+
+        // Observe email sign-in state (persists offline in IndexedDB once signed in)
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
           updateAuthUI();
-          if (currentUser && isCloudConnected && !cloudHasDocs && !hasAutoSeeded) {
-            autoSeedPreviousReviewsToCloud();
+          if (currentUser && navigator.onLine) {
+            flushPendingQueue();
+            if (isCloudConnected && !cloudHasDocs && !hasAutoSeeded) {
+              autoSeedPreviousReviewsToCloud();
+            }
           }
         });
 
-        // Subscribe to real-time updates immediately (public read)
+        // Subscribe to real-time updates immediately (public read + offline cache)
         const colRef = getReviewsCollection();
         if (unsubscribeReviews) unsubscribeReviews();
         unsubscribeReviews = onSnapshot(
@@ -1558,14 +1836,20 @@
             if (fetched.length > 0) {
               cloudHasDocs = true;
               fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-              reviews = fetched;
+              lastCloudSnapshotReviews = fetched;
+              reviews = applyPendingQueueToReviews(fetched);
               saveLocalReviews(reviews);
             } else {
               cloudHasDocs = false;
-              reviews = getPreviousReviewsForDisplay();
-              if (currentUser && !hasAutoSeeded) {
+              const fallback = getPreviousReviewsForDisplay();
+              lastCloudSnapshotReviews = fallback;
+              reviews = applyPendingQueueToReviews(fallback);
+              if (currentUser && navigator.onLine && !hasAutoSeeded) {
                 autoSeedPreviousReviewsToCloud();
               }
+            }
+            if (currentUser && navigator.onLine && loadPendingQueue().length > 0) {
+              flushPendingQueue();
             }
             updateAuthUI();
             refreshAllViews();
@@ -1573,16 +1857,27 @@
           (err) => {
             console.error('Firestore real-time listener error:', err);
             isCloudConnected = false;
-            reviews = loadLocalReviews();
-            setSyncStatus('local', 'Offline / Local Cache', 'Cloud temporarily unavailable — showing cached reviews');
+            reviews = applyPendingQueueToReviews(loadLocalReviews());
+            updateConnectivityStatus();
             refreshAllViews();
           }
         );
+
+        // Listen for browser online/offline transitions
+        window.addEventListener('online', () => {
+          updateConnectivityStatus();
+          flushPendingQueue();
+        });
+        window.addEventListener('offline', () => {
+          updateConnectivityStatus();
+          showToast('Offline mode active — new reviews will save locally and auto-sync when internet returns.');
+        });
+        updateConnectivityStatus();
       } catch (err) {
         console.error('Firebase init failed:', err);
         isCloudConfigured = false;
         isCloudConnected = false;
-        reviews = loadLocalReviews();
+        reviews = applyPendingQueueToReviews(loadLocalReviews());
         setSyncStatus('local', 'Local Mode (Setup Cloud)', 'Could not initialize Firebase • Click status pill to configure');
         updateAuthUI();
         refreshAllViews();
@@ -2092,6 +2387,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <h4 class="text-base font-extrabold text-slatewarm-900">Site #${escapeHtml(r.siteNumber)}</h4>
                   <span class="px-2 py-0.5 rounded-md bg-white border border-slatewarm-200 text-xs font-semibold text-forest-800">${escapeHtml(r.campground)}</span>
+                  ${r._pendingSync ? '<span class="px-2 py-0.5 rounded-full bg-gold-100 border border-gold-400/50 text-amber-900 text-[10px] font-bold">⏳ Pending Sync</span>' : ''}
                 </div>
                 <p class="text-xs text-slatewarm-700 mt-1 flex flex-wrap items-center gap-1.5">
                   <span class="font-semibold text-forest-800">${escapeHtml(authorLabel)}</span>
@@ -2739,17 +3035,21 @@
 
       submitBtn.disabled = true;
       try {
-        await saveReviewRecord(targetId, fields, isEdit);
+        const res = await saveReviewRecord(targetId, fields, isEdit);
         cancelEditMode();
         document.getElementById('siteNumberInput').value = '';
         document.getElementById('localHotSpotsInput').value = '';
         document.getElementById('notesInput').value = '';
         updateLivePreview();
         openCampgroundReviews(campgroundName, true);
-        showToast(isEdit
-          ? `Updated ${campgroundName} Site #${siteNumber}!`
-          : `Saved ${campgroundName} Site #${siteNumber}!`
-        );
+        if (res && res.synced === false && isCloudConfigured) {
+          showToast(`Saved ${campgroundName} Site #${siteNumber} offline — will auto-sync when internet returns!`);
+        } else {
+          showToast(isEdit
+            ? `Updated ${campgroundName} Site #${siteNumber}!`
+            : `Saved ${campgroundName} Site #${siteNumber}!`
+          );
+        }
       } catch (err) {
         console.error('Save failed:', err);
         showToast(formatFirebaseError(err), true);
@@ -2775,6 +3075,15 @@
         }
       );
     });
+
+    // Register Offline Service Worker (PWA support)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration skipped:', err);
+        });
+      });
+    }
 
     // Boot App
     renderRatingButtons();
