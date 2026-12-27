@@ -424,6 +424,10 @@
                 <input type="checkbox" id="tagShadeLevel" class="w-4 h-4 rounded text-forest-700 focus:ring-forest-600 accent-forest-700">
                 <span class="text-sm font-medium text-slatewarm-900">🌲 Shade / Level Tent Pad</span>
               </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-slatewarm-200 bg-white hover:bg-forest-50/60 cursor-pointer transition select-none sm:col-span-2">
+                <input type="checkbox" id="tagWaterfront" class="w-4 h-4 rounded text-forest-700 focus:ring-forest-600 accent-forest-700">
+                <span class="text-sm font-medium text-slatewarm-900">🏖️ Waterfront Site</span>
+              </label>
             </div>
           </div>
 
@@ -1378,6 +1382,7 @@
         paddleLaunch: Boolean(fields.paddleLaunch),
         waterClose: Boolean(fields.waterClose),
         shadeLevel: Boolean(fields.shadeLevel),
+        waterfront: Boolean(fields.waterfront),
         coffeeMinutes: Number.isNaN(coffeeVal) ? null : coffeeVal,
         notes: String(fields.notes || '').trim().slice(0, 1000),
         createdAt: Math.trunc(Number(createdAt)),
@@ -1784,6 +1789,7 @@
       if (document.getElementById('tagPaddleLaunch').checked) tags.push('🛶 Paddle/Kayak');
       if (document.getElementById('tagWaterClose').checked) tags.push('💧 Water Close');
       if (document.getElementById('tagShadeLevel').checked) tags.push('🌲 Shade/Level');
+      if (document.getElementById('tagWaterfront').checked) tags.push('🏖️ Waterfront');
       const coffeeMins = document.getElementById('coffeeMinutesInput').value;
       if (coffeeMins !== '' && Number(coffeeMins) >= 0) tags.push(`☕ ${coffeeMins}m Coffee`);
 
@@ -1835,6 +1841,7 @@
       document.getElementById('tagPaddleLaunch').checked = Boolean(target.paddleLaunch);
       document.getElementById('tagWaterClose').checked = Boolean(target.waterClose);
       document.getElementById('tagShadeLevel').checked = Boolean(target.shadeLevel);
+      document.getElementById('tagWaterfront').checked = Boolean(target.waterfront);
       document.getElementById('coffeeMinutesInput').value =
         target.coffeeMinutes !== null && target.coffeeMinutes !== undefined ? target.coffeeMinutes : '';
       document.getElementById('notesInput').value = target.notes || '';
@@ -2055,6 +2062,7 @@
       if (r.paddleLaunch) badges.push('🛶 Launch');
       if (r.waterClose) badges.push('💧 Water');
       if (r.shadeLevel) badges.push('🌲 Shade');
+      if (r.waterfront) badges.push('🏖️ Waterfront');
       if (r.coffeeMinutes !== null && r.coffeeMinutes !== undefined && r.coffeeMinutes !== '') {
         badges.push(`☕ ${r.coffeeMinutes}m`);
       }
@@ -2532,6 +2540,7 @@
         'Paddle Launch',
         'Water Close',
         'Shade & Level',
+        'Waterfront',
         'Coffee Travel (min)',
         'Notes'
       ];
@@ -2565,6 +2574,7 @@
           r.paddleLaunch ? 'Yes' : 'No',
           r.waterClose ? 'Yes' : 'No',
           r.shadeLevel ? 'Yes' : 'No',
+          r.waterfront ? 'Yes' : 'No',
           r.coffeeMinutes ?? '',
           r.notes || ''
         ].map(csvEscape).join(',');
@@ -2640,7 +2650,7 @@
       document.getElementById(id).addEventListener('input', updateLivePreview);
     });
 
-    ['tagDogFriendly', 'tagPaddleLaunch', 'tagWaterClose', 'tagShadeLevel'].forEach(id => {
+    ['tagDogFriendly', 'tagPaddleLaunch', 'tagWaterClose', 'tagShadeLevel', 'tagWaterfront'].forEach(id => {
       document.getElementById(id).addEventListener('change', updateLivePreview);
     });
 
@@ -2691,6 +2701,7 @@
         paddleLaunch: document.getElementById('tagPaddleLaunch').checked,
         waterClose: document.getElementById('tagWaterClose').checked,
         shadeLevel: document.getElementById('tagShadeLevel').checked,
+        waterfront: document.getElementById('tagWaterfront').checked,
         coffeeMinutes: coffeeRaw !== '' ? Number(coffeeRaw) : null,
         notes: document.getElementById('notesInput').value.trim()
       };
