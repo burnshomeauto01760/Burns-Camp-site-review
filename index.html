@@ -721,6 +721,7 @@
                 <tr class="bg-forest-800 text-white text-[11px] font-bold uppercase tracking-wider">
                   <th scope="col" class="py-3.5 pl-4 pr-2 rounded-tl-xl">Rank</th>
                   <th scope="col" class="py-3.5 px-3">Campground &amp; Region</th>
+                  <th scope="col" class="py-3.5 px-2.5 text-center">Website</th>
                   <th scope="col" class="py-3.5 px-2.5 text-center">Cost</th>
                   <th scope="col" class="py-3.5 px-2.5">Site Rating (25%)</th>
                   <th scope="col" class="py-3.5 px-2.5">Value (20%)</th>
@@ -1001,7 +1002,7 @@
         sites: '35–36 wooded tent/trailer sites',
         hookups: 'No hookups (RV dump station)',
         amenitiesSummary: 'Flush toilets, hot showers, drinking water (water shuts off mid-Oct), firewood sales, supplies nearby at Willey House.',
-        officialUrl: 'https://www.nhstateparks.org/activities/camping/',
+        officialUrl: 'https://www.nhstateparks.org/find-parks-trails/crawford-notch-state-park',
         reserveUrl: 'https://www.nhstateparks.org/activities/camping/',
         parkAlert: '',
         signal: 0,
@@ -1044,10 +1045,10 @@
         cost: 35,
         feeNote: '$35 standard (+$7 NH booking fee; 2 adults + 4 kids)',
         season: '1st Weekend May – Last Weekend Oct',
-        sites: 'Wooded tent/RV sites + group & Adirondack shelters',
+        sites: '255 wooded sites (largest NH park) + group shelters',
         hookups: 'No hookups (RV dump station)',
         amenitiesSummary: 'Modern restrooms & hot showers, camp store w/ canoe & kayak rentals, Campers’ Beach on Otter Lake (no pets on beach).',
-        officialUrl: 'https://www.nhstateparks.org/activities/camping/',
+        officialUrl: 'https://www.nhstateparks.org/find-parks-trails/greenfield-state-park',
         reserveUrl: 'https://www.nhstateparks.org/activities/camping/',
         parkAlert: '',
         signal: null,
@@ -3175,12 +3176,12 @@
               </span>
             </td>
             <td class="py-3.5 px-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-extrabold text-forest-900 underline decoration-forest-300 underline-offset-2">${escapeHtml(p.name)}</span>
-                ${p.officialUrl ? `<a href="${escapeHtml(p.officialUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[10px] font-bold text-forest-700 bg-forest-50 hover:bg-forest-100 border border-forest-200 px-1.5 py-0.5 rounded-md no-underline">Info ↗</a>` : ''}
-              </div>
+              <div class="font-extrabold text-forest-900 underline decoration-forest-300 underline-offset-2">${escapeHtml(p.name)}</div>
               <div class="text-xs text-slatewarm-700">${escapeHtml(p.location)} • <span class="font-semibold text-forest-700">${escapeHtml(p.region)}</span></div>
               ${p.season ? `<div class="text-[11px] text-slatewarm-700 mt-0.5">${escapeHtml(p.season)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-2.5 text-center whitespace-nowrap">
+              ${p.officialUrl ? `<a href="${escapeHtml(p.officialUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open official website for ${escapeHtml(p.name)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-forest-50 hover:bg-forest-700 text-forest-800 hover:text-white border border-forest-200 text-xs font-bold transition no-underline">🌐 Website ↗</a>` : '<span class="text-xs text-slatewarm-400">—</span>'}
             </td>
             <td class="py-3.5 px-2.5 text-center font-bold text-slatewarm-900 whitespace-nowrap" title="${escapeHtml(p.feeNote || `$${p.cost}/night`)}">$${p.cost}</td>
             <td class="py-3.5 px-2.5">
@@ -3206,9 +3207,12 @@
         const barColor = p.composite >= 4.0 ? 'bg-forest-700' : p.composite >= 3.3 ? 'bg-forest-500' : 'bg-amber-500';
         return `
           <div class="space-y-1">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-slatewarm-900">#${p.rank} ${escapeHtml(p.name)} <span class="font-normal text-slatewarm-700">(${escapeHtml(p.region)})</span></span>
-              <span class="text-forest-900">${p.composite.toFixed(2)}</span>
+            <div class="flex justify-between items-center gap-2 text-xs font-bold">
+              <span class="text-slatewarm-900 flex flex-wrap items-center gap-1.5">
+                <span>#${p.rank} ${escapeHtml(p.name)} <span class="font-normal text-slatewarm-700">(${escapeHtml(p.region)})</span></span>
+                ${p.officialUrl ? `<a href="${escapeHtml(p.officialUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-forest-700 hover:text-forest-900 underline underline-offset-2">Website ↗</a>` : ''}
+              </span>
+              <span class="text-forest-900 shrink-0">${p.composite.toFixed(2)}</span>
             </div>
             <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
               <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
