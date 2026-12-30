@@ -9,14 +9,14 @@ rules_version = '2';
 // Collection: /artifacts/burns-camping/public/data/campsite_reviews
 // Document ID: {reviewId} (client-generated or Firestore auto-ID)
 // Access: Public read; signed-in non-anonymous users can create & edit their own reviews; only verified site owner (burnshomeauto@gmail.com) can delete reviews
-// Fields (ALL 19 fields required; no additional fields permitted):
+// Fields (ALL 22 fields required; no additional fields permitted):
 //   - ownerUid: string (required, 1..128 chars, must equal request.auth.uid, IMMUTABLE)
 //   - authorName: string (required, 1..80 chars) - public display name of reviewer
 //   - campground: string (required, 1..120 chars) - campground name
 //   - siteNumber: string (required, 1..60 chars) - campsite number or label
 //   - dateVisited: string (required, 0..20 chars) - visit date string (e.g., YYYY-MM-DD or empty)
 //   - siteVibe: string (required, 'Family Friendly' | 'Fun for Friends') - mutually exclusive site vibe
-//   - phoneSignal: int (required, 0..5) - cell signal rating
+//   - phoneSignal: int (required, 1..5) - cell signal rating
 //   - privacy: int (required, 1..5) - site privacy rating
 //   - bathroomDistance: int (required, 1..5) - bathroom proximity rating
 //   - dogFriendly: bool (required) - whether site is dog friendly
@@ -24,9 +24,12 @@ rules_version = '2';
 //   - waterClose: bool (required) - whether water access is close
 //   - shadeLevel: bool (required) - whether site has good shade
 //   - waterfront: bool (required) - whether site is waterfront
+//   - recyclingPropane: bool (required) - whether recycling / propane tank drop-off is available
 //   - coffeeMinutes: int | null (required key; null OR int 0..300) - minutes to coffee
 //   - notes: string (required, 0..1000 chars) - free-text campsite review notes
 //   - localHotSpots: string (required, 0..1000 chars) - nearby local hot spots and attractions
+//   - photoDataUrl: string | null (required key; null OR JPEG/WebP base64 data URL, 24..220000 chars) - empty site photo
+//   - photoDataUrl2: string | null (required key; null OR JPEG/WebP base64 data URL, 24..220000 chars) - setup site photo
 //   - createdAt: int (required, > 0, IMMUTABLE) - creation timestamp in epoch ms
 //   - updatedAt: int (required, > 0) - last update timestamp in epoch ms
 //
@@ -106,6 +109,17 @@ service cloud.firestore {
              value <= maxVal;
     }
 
+    // Validate optional compressed site photo data URL (null or JPEG/WebP base64 data URL, 24..220000 chars)
+    // Uses O(1) prefix slice [0:23] instead of full-string regex evaluation over up to 220 KB payloads.
+    function isValidPhotoDataUrl(value) {
+      return value == null ||
+             (value is string &&
+              value.size() >= 24 &&
+              value.size() <= 220000 &&
+              (value[0:23] == 'data:image/jpeg;base64,' ||
+               value[0:23] == 'data:image/webp;base64,'));
+    }
+
     // Validate that immutable fields have not changed on update
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
@@ -131,9 +145,12 @@ service cloud.firestore {
         'waterClose',
         'shadeLevel',
         'waterfront',
+        'recyclingPropane',
         'coffeeMinutes',
         'notes',
         'localHotSpots',
+        'photoDataUrl',
+        'photoDataUrl2',
         'createdAt',
         'updatedAt'
       ];
@@ -148,7 +165,7 @@ service cloud.firestore {
              validStringLength(data.dateVisited, 0, 20) &&
              data.siteVibe is string &&
              data.siteVibe in ['Family Friendly', 'Fun for Friends'] &&
-             validIntRange(data.phoneSignal, 0, 5) &&
+             validIntRange(data.phoneSignal, 1, 5) &&
              validIntRange(data.privacy, 1, 5) &&
              validIntRange(data.bathroomDistance, 1, 5) &&
              data.dogFriendly is bool &&
@@ -156,9 +173,12 @@ service cloud.firestore {
              data.waterClose is bool &&
              data.shadeLevel is bool &&
              data.waterfront is bool &&
+             data.recyclingPropane is bool &&
              (data.coffeeMinutes == null || validIntRange(data.coffeeMinutes, 0, 300)) &&
              validStringLength(data.notes, 0, 1000) &&
              validStringLength(data.localHotSpots, 0, 1000) &&
+             isValidPhotoDataUrl(data.photoDataUrl) &&
+             isValidPhotoDataUrl(data.photoDataUrl2) &&
              data.createdAt is int && data.createdAt > 0 &&
              data.updatedAt is int && data.updatedAt > 0;
     }
